@@ -111,10 +111,6 @@ export const RULE_SAMPLES: Record<string, RuleSamples> = {
     match: ["cfk_" + rep(MIXED, 40), "cfut_" + rep(MIXED, 40), "cfat_" + rep(MIXED, 40)],
     noMatch: ["cfut_" + rep(MIXED, 39), "xcfut_" + rep(MIXED, 40), UUID],
   },
-  "npm-token": {
-    match: ["npm" + "_" + rep(MIXED, 36)],
-    noMatch: ["npm" + "_" + rep(MIXED, 35), "pypi-" + rep(MIXED, 36), UUID],
-  },
   "crates-io-token": {
     match: ["ci" + "o" + rep(MIXED, 32)],
     noMatch: [
@@ -123,6 +119,10 @@ export const RULE_SAMPLES: Record<string, RuleSamples> = {
       "x" + "ci" + "o" + rep(MIXED, 32),
       UUID,
     ],
+  },
+  "npm-token": {
+    match: ["npm" + "_" + rep(MIXED, 36)],
+    noMatch: ["npm" + "_" + rep(MIXED, 35), "pypi-" + rep(MIXED, 36), UUID],
   },
   "twilio-key": {
     match: ["S" + "K" + rep("a1b2c3d4e5f6", 32)],
