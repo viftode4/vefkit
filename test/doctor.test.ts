@@ -169,6 +169,19 @@ test("doctor: notes a branch without an upstream, and commits that were not push
   run("add", "-A");
   run("commit", "-q", "-m", "third");
   assert.deepEqual(await notes(), [`2 commits are not pushed to origin/${branch}`]);
-  // a note is not a failure: the exit code stays 0
-  assert.equal((await runCommand(repo)).code, 0);
+  // a note is not a failure: the exit code stays 0, but the last line does not say "All good"
+  const waiting = await runCommand(repo);
+  assert.equal(waiting.code, 0);
+  assert.equal(waiting.lines.at(-1), "No errors, 1 note to look at.");
+  assert.ok(!waiting.lines.some((l) => l.includes("All good")));
+
+  // on no branch there is nothing to set an upstream for: say so instead
+  const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: repo, encoding: "utf8" }).trim();
+  run("checkout", "-q", "--detach", head);
+  assert.deepEqual(await notes(), ["HEAD is detached: the archive repo is on no branch"]);
+  const detached = await runCommand(repo);
+  assert.equal(detached.code, 0);
+  assert.ok(detached.lines.some((l) => l.includes("git switch <branch>")));
+  assert.ok(!detached.lines.some((l) => l.includes("git push -u")));
+  assert.equal(detached.lines.at(-1), "No errors, 1 note to look at.");
 });

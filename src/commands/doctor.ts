@@ -16,6 +16,8 @@ export interface DoctorCheck {
   label: string;
   /** what to do about it; only for "fail" and "note" */
   hint?: string;
+  /** a note the summary line counts: something is not reaching the remote */
+  attention?: boolean;
 }
 
 export interface DoctorOptions {
@@ -97,14 +99,26 @@ export async function runDoctor(options: DoctorOptions): Promise<DoctorCheck[]> 
         // a scheduled run whose push fails keeps committing; this is where the owner sees it
         const tracked = git.upstream(repo);
         const waiting = git.unpushed(repo);
-        if (tracked === null) {
+        if (!git.hasCommits(repo)) {
           // before the first commit there is nothing to push, so nothing to say
-          if (git.hasCommits(repo)) {
-            checks.push({ status: "note", label: "the current branch has no upstream", hint: `"vefkit archive --push" needs one; run once: git push -u <remote> <branch>` });
-          }
+        } else if (git.currentBranch(repo) === null) {
+          checks.push({
+            status: "note",
+            attention: true,
+            label: "HEAD is detached: the archive repo is on no branch",
+            hint: `commits made here belong to no branch and "vefkit archive --push" has nothing to push to; switch to a branch first: git switch <branch>`,
+          });
+        } else if (tracked === null) {
+          checks.push({
+            status: "note",
+            attention: true,
+            label: "the current branch has no upstream",
+            hint: `"vefkit archive --push" needs one; run once: git push -u <remote> <branch>`,
+          });
         } else if (waiting !== null && waiting > 0) {
           checks.push({
             status: "note",
+            attention: true,
             label: `${waiting} ${waiting === 1 ? "commit is" : "commits are"} not pushed to ${tracked}`,
             hint: `the last push did not happen or failed; run "git push" in the archive repo to see why`,
           });
@@ -186,7 +200,11 @@ A line that starts with "!" is advice and does not fail the command.`,
     }
     const failed = checks.filter((c) => c.status === "fail").length;
     log("");
-    log(failed ? `${failed} problem${failed === 1 ? "" : "s"} found.` : `All good. Next: vefkit archive --dry-run`);
+    const attention = checks.filter((c) => c.attention).length;
+    if (failed) log(`${failed} problem${failed === 1 ? "" : "s"} found.`);
+    // a note that says the remote is not getting the commits is not "all good", and not an error either
+    else if (attention) log(`No errors, ${attention} note${attention === 1 ? "" : "s"} to look at.`);
+    else log(`All good. Next: vefkit archive --dry-run`);
     return failed ? 1 : 0;
   },
 };

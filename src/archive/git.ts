@@ -59,6 +59,15 @@ export function upstream(repo: string): string | null {
   }
 }
 
+/** The branch HEAD is on, or null when HEAD is detached (or `repo` is not a git repo). */
+export function currentBranch(repo: string): string | null {
+  try {
+    return git(repo, ["symbolic-ref", "--quiet", "--short", "HEAD"]).trim() || null;
+  } catch {
+    return null;
+  }
+}
+
 /** True when HEAD points at a commit; false in a repo where nothing was committed yet. */
 export function hasCommits(repo: string): boolean {
   try {

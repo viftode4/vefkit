@@ -111,6 +111,9 @@ release notes can credit its author.
   masked in error messages. Its slashes were turned, so it was not recognised.
 - `security/pipe-to-shell` also reports a download that goes through `tee`
   before the shell (`curl … | tee install.sh | sh`).
+- `vefkit doctor` no longer ends with `All good` under a note about unpushed
+  commits or a missing upstream (it says `No errors, 1 note to look at.`, exit
+  code still 0), and names a detached HEAD instead of asking for an upstream.
 
 ### Security
 
