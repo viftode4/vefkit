@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PreToolUze": [{ "hooks": [] }],
+    "SomethingNew": [],
+    "Stop": { "hooks": [] },
+    "PreToolUse": [
+      "Bash",
+      { "matcher": ["Bash"], "hooks": [{ "type": "command", "command": "ls" }] },
+      { "type": "command", "command": "ls" },
+      { "hooks": { "type": "command" } },
+      { "hooks": [
+        "ls",
+        { "command": "ls" },
+        { "type": 1 },
+        { "type": "comand", "command": "ls" },
+        { "type": "command" },
+        { "type": "command", "command": ["ls"] },
+        { "type": "command", "command": "ls", "args": "-l", "timeout": "30" },
+        { "type": "command", "command": "ls", "args": ["-l", 1] },
+        { "type": "http" },
+        { "type": "mcp_tool", "server": "notes" },
+        { "type": "agent", "prompt": "" }
+      ] }
+    ]
+  }
+}

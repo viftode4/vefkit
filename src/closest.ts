@@ -16,10 +16,15 @@ function editDistance(a: string, b: string): number {
 /**
  * The candidate closest to `input` by edit distance, or undefined when nothing
  * is close enough to be worth a hint. "Close" means at most two edits, or at
- * most a third of the typed length for longer inputs. Ties keep the first
+ * most a third of the typed length for longer inputs; `maxEdits` sets another
+ * limit. Ties keep the first
  * candidate, and the result is always one of the given candidates.
  */
-export function closest(input: string, candidates: readonly string[]): string | undefined {
+export function closest(
+  input: string,
+  candidates: readonly string[],
+  maxEdits = Math.max(2, input.length / 3),
+): string | undefined {
   let best: string | undefined;
   let bestDistance = Infinity;
   for (const candidate of candidates) {
@@ -30,5 +35,5 @@ export function closest(input: string, candidates: readonly string[]): string | 
     }
   }
   if (best === undefined) return undefined;
-  return bestDistance <= Math.max(2, input.length / 3) ? best : undefined;
+  return bestDistance <= maxEdits ? best : undefined;
 }

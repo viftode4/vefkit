@@ -558,7 +558,7 @@ Detected: private key blocks, AWS access keys, AWS secret access keys, GitHub to
 OpenAI keys, Google API keys, Slack tokens and webhooks, Discord webhook URLs, Stripe live keys, npm
 tokens, PyPI API tokens, Cloudflare API tokens, Twilio API key SIDs, Telegram bot tokens, OpenRouter keys, Replicate tokens, Hugging Face tokens, SendGrid keys, Groq API keys, JWTs, passwords inside
 URLs, passwords in `curl -u user:password` commands, `Authorization: Bearer`
-headers, GitLab access tokens, Grafana service account tokens, and hard-coded
+headers, GitLab access tokens, Grafana service account tokens, DigitalOcean tokens, and hard-coded
 `api_key = "…"` style assignments. Obvious placeholders (`your_api_key`,
 `<token>`, `xxxx…`) are ignored, and so are vendor sample keys such as
 `AKIAIOSFODNN7EXAMPLE` (see [Allow patterns](#allow-patterns-and-the-sample-filter)). So are values of such assignments that point
@@ -948,6 +948,8 @@ skill/name-mismatch
 | `mcp/command-not-found` | warning | A server `command` is not on `PATH`, or a relative command path does not exist. `npx`, `uvx`, `docker` and values with `${VAR}` are not checked. | |
 | `mcp/insecure-url` | warning | A server `url` uses `http://` or `ws://` for a host other than `localhost`, `127.x.x.x`, `[::1]` or `*.localhost`. | |
 | `mcp/duplicate-server` | warning | A server name appears twice under `mcpServers`: only the last entry is used. | yes |
+| `settings/hook-schema` | error | In the `hooks` of `.claude/settings.json` or `settings.local.json`: a misspelled event name or hook type, a missing required field, or a wrong type (the groups, `matcher`, `hooks`, `type`, the required fields, `args`, `timeout`). A name that is not close to a documented one is only a warning. | |
+| `settings/hook-command-not-found` | warning | A hook `command` that is a relative path, or starts with `$CLAUDE_PROJECT_DIR`, does not exist in the project. | |
 | `security/invisible-unicode` | error | Zero-width characters, bidirectional controls and Unicode tag characters (U+200B–U+200F, U+202A–U+202E, U+2060–U+2064, U+2066–U+2069, U+E0000–U+E007F) in any agent file, also as `\u200b` escapes in JSON. The finding names the code point and column. | |
 | `security/pipe-to-shell` | error | Download-and-run in one step (`curl … \| sh`, `wget … \| bash`, `bash <(curl …)`, `iex (irm …)`) in a hook command, an MCP `command`/`args`, or the text of a Markdown agent file. | |
 | `security/risky-env` | warning | An `env` entry in `.mcp.json` or settings that makes programs load extra code: `LD_PRELOAD`, `LD_AUDIT`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `PYTHONSTARTUP`, `GIT_SSH_COMMAND`, `BASH_ENV`, `PERL5OPT`, `RUBYOPT`. | |
@@ -998,6 +1000,22 @@ Notes on the `.mcp.json` rules:
 - `mcp/command-not-found` describes the machine it runs on. A command that is
   missing in CI can still exist on your laptop, so the rule is a warning;
   switch it off in CI if it only adds noise there.
+
+Notes on the hook rules:
+
+- The event names, the hook types (`command`, `http`, `mcp_tool`, `prompt`,
+  `agent`) and their required fields follow the
+  [Claude Code hooks reference](https://code.claude.com/docs/en/hooks), checked
+  on 2026-12-26. Claude Code adds events often, so a name that is merely unknown
+  stays a warning, also when you set the rule to `error`. Other optional fields
+  are not checked.
+- `settings/hook-command-not-found` never runs a command. It reads the first
+  word of a shell line, or the whole `command` when the hook has `args`. A line that needs a shell to understand, a name on `PATH`, an
+  absolute path, a PowerShell hook and the settings in your home folder are not
+  checked. The message shows the path up to its first space, never the whole
+  command, which can hold a credential.
+- The rest of the settings file, hooks in skill or agent frontmatter and plugin
+  hooks are not checked.
 
 Notes on the security rules:
 

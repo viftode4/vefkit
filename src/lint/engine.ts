@@ -41,7 +41,7 @@ export function runRules(
       for (const found of rule.check(file, ctx)) {
         findings.push({
           rule: rule.id,
-          severity,
+          severity: found.atMost ?? severity,
           file: file.rel,
           line: found.line,
           column: found.column ?? 1,

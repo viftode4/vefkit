@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      { "hooks": [
+        { "type": "command", "command": "./scripts/check.sh --all" },
+        { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/check.sh || exit 2" },
+        { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/scripts/check.sh", "args": [] },
+        { "type": "command", "command": "jq -r .tool_name" },
+        { "type": "command", "command": "/opt/tools/missing" },
+        { "type": "command", "command": "MODE=./missing.sh ls" },
+        { "type": "command", "command": "[ -f ./missing.sh ] && ./missing.sh" },
+        { "type": "command", "command": "$HOOKS/missing.sh" },
+        { "type": "command", "command": "./missing-*.sh" },
+        { "type": "command", "command": "./missing.ps1", "shell": "powershell" }
+      ] }
+    ]
+  }
+}

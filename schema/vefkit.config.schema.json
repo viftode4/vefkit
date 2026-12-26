@@ -295,6 +295,20 @@
                 "array"
               ]
             },
+            "settings/hook-schema": {
+              "description": "A hook has an unknown event name or type, a missing required field, or a value of the wrong type, so it does not run. Default: error.",
+              "type": [
+                "string",
+                "array"
+              ]
+            },
+            "settings/hook-command-not-found": {
+              "description": "A hook command is a path in the project that does not exist (names on PATH and absolute paths are not checked). Default: warning.",
+              "type": [
+                "string",
+                "array"
+              ]
+            },
             "security/invisible-unicode": {
               "description": "Invisible characters (zero-width, bidirectional controls, Unicode tags) can hide instructions from a reviewer. Default: error.",
               "type": [

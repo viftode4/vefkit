@@ -21,6 +21,7 @@ skills/x/SKILL.md
 | `CLAUDE.md`, `AGENTS.md` | imports and links to missing files, `npm run` scripts that do not exist, files that are too long, credentials |
 | `SKILL.md` | missing or unreadable frontmatter, a name that differs from its folder, broken links, a description that never says when to use the skill |
 | `.mcp.json` | invalid JSON, wrong server fields, hard-coded keys, plain `http://` servers |
+| `.claude/settings.json` | hooks with a misspelled event, a wrong or missing field, or a script that does not exist |
 | all of them | invisible Unicode characters, `curl … \| sh`, instructions hidden in HTML comments |
 
 `npx @vefkhq/vefkit lint --explain <rule>` shows why a rule exists and the

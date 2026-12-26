@@ -45,6 +45,8 @@ export interface RuleFinding {
   message: string;
   /** the one correct repair, when there is exactly one */
   fix?: TextEdit;
+  /** never report this one above a warning: the rule can not be sure of it */
+  atMost?: "warning";
   /** the file could not be read as what it is (broken JSON, broken frontmatter): --fix leaves it alone */
   unparseable?: boolean;
 }

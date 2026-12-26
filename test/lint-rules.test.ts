@@ -293,3 +293,54 @@ test("markdown helpers: fences, code spans, headings and links", () => {
   const links = relativeLinks(markdownLines(["[a](x.md) ![b](<y z.png> 't') [c](https://e.com) [d](#top) [e](p%20q.md#frag) `[f](no.md)`"]));
   assert.deepEqual(links.map((l) => [l.path, l.column]), [["x.md", 5], ["y z.png", 16], ["p q.md", 64]]);
 });
+
+/** Findings of one rule on a settings file of the project /p. */
+function settingsFindings(id: string, settings: unknown, environment: LintEnvironment = {}, severity: "error" | "warning" = "error") {
+  const rule = LINT_RULES.find((r) => r.id === id)!;
+  const text = JSON.stringify(settings);
+  const file = { abs: path.resolve("/p/.claude/settings.json"), rel: ".claude/settings.json", kind: "settings" as const, text, lines: [text] };
+  return runRules([file], { rules: { [id]: { severity, options: {} } } }, [rule], { env: {}, exists: () => false, ...environment });
+}
+
+test("settings/hook-schema suggests a documented name, and an unknown one stays a warning", () => {
+  const check = (event: string) => settingsFindings("settings/hook-schema", { hooks: { [event]: [] } }).map((f) => [f.severity, f.message] as const);
+  for (const [typed, meant] of [["PreToolUze", "PreToolUse"], ["pre_tool_use", "PreToolUse"], ["posttooluse", "PostToolUse"], ["SubAgentStop", "SubagentStop"]] as const) {
+    const [found] = check(typed);
+    assert.equal(found![0], "error");
+    assert.ok(found![1].endsWith(`did you mean "${meant}"?`), found![1]);
+  }
+  // a plausible new event is not called a typo of its counterpart
+  for (const event of ["PreToolBatch", "PostSkillShellCommand", "BrandNew", "constructor"]) {
+    const [found] = check(event);
+    assert.equal(found![0], "warning", event);
+    assert.match(found![1], /as checked on \d{4}-\d\d-\d\d/);
+  }
+  const pasted = settingsFindings("settings/hook-schema", { hooks: { [FAKE_TOKEN]: [{}, 1, { hooks: [{}, { type: FAKE_TOKEN }, { type: "http" }] }], [`${FAKE_TOKEN}x`]: {} } });
+  assert.ok(pasted.length >= 7);
+  assert.ok(pasted.every((f) => !f.message.includes(FAKE_TOKEN)));
+  const type = settingsFindings("settings/hook-schema", { hooks: { Stop: [{ hooks: [{ type: "toString" }] }] } });
+  assert.deepEqual(type.map((f) => f.severity), ["warning"]);
+});
+
+test("settings/hook-command-not-found names the path and never the rest of the command", () => {
+  const id = "settings/hook-command-not-found";
+  const hook = (command: string, extra = {}) => ({ hooks: { Stop: [{ hooks: [{ type: "command", command, ...extra }] }] } });
+  const found = settingsFindings(id, hook(`./send.sh --token ${FAKE_TOKEN}`));
+  assert.deepEqual(found.map((f) => f.message), ['hook command "./send.sh" was not found in the project folder']);
+  // the whole command counts as the path here, so arguments put there by mistake must not be printed
+  for (const [command, extra] of [["./send.sh --password hunter2", { args: [] }], ['"./send.sh --password hunter2"', {}]] as const) {
+    assert.deepEqual(settingsFindings(id, hook(command, extra)).map((f) => f.message), ['hook command "./send.sh …" was not found in the project folder']);
+  }
+  // resolved from the project folder, not from .claude
+  const seen: string[] = [];
+  settingsFindings(id, hook("$CLAUDE_PROJECT_DIR/a/b.sh"), { exists: (abs) => seen.push(abs) > 0 });
+  assert.deepEqual(seen, [path.resolve("/p/a/b.sh")]);
+  // not certain, or not a path in the project
+  for (const command of ["$CLAUDE_PROJECT_DIR_X/a.sh", "${CLAUDE_PROJECT_DIR:-.}/a.sh", "./$(name).sh", "./a`b`.sh", "~/a.sh", "C:/a.sh", ".\\a.sh", "# ./a.sh", "bash ./a.sh", ""]) {
+    assert.deepEqual(settingsFindings(id, hook(command)), [], command);
+  }
+  // user settings apply to every project
+  assert.deepEqual(settingsFindings(id, hook("./a.sh"), { env: { HOME: path.resolve("/p") } }), []);
+  // Windows starts a.exe for ./a
+  assert.deepEqual(settingsFindings(id, hook("./a", { args: [] }), { platform: "win32", exists: (abs) => abs.endsWith("a.exe") }), []);
+});

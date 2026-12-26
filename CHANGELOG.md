@@ -17,6 +17,9 @@ release notes can credit its author.
   By @miki8013 in #233.
 - Secret scan detects Cloudflare API tokens (`cloudflare-token`: `cfk_`,
   `cfut_` and `cfat_`). By @viftode4 in #231.
+- Secret scan detects DigitalOcean personal access and OAuth tokens
+  (`digitalocean-token`), covering the `dop_v1_`, `doo_v1_` and `dor_v1_`
+  prefixes. By @miki8013 in #234.
 - A GitHub Action in this repository: `uses: VefkHQ/vefkit@<ref>` runs `scan`
   or `lint`, fails the step on a finding and shows it on its file and line in
   the pull request, redacted. It needs no token (#23).
@@ -27,6 +30,10 @@ release notes can credit its author.
   files on disk. The plain git hook in the README is now that one line; the old
   one missed a secret that was staged and then removed only from the file.
   By @mehmetalikaner in #235.
+- `vefkit lint` checks the hooks in `.claude/settings.json`: a misspelled event
+  or type, a wrong or missing field (`settings/hook-schema`), and a script that
+  does not exist (`settings/hook-command-not-found`).
+  By @mehmetalikaner in #242.
 - A mistyped long option gets a hint, as a mistyped command already does:
   `vefkit scan --exlude=x .` prints `Did you mean "--exclude"?` before the
   usage text. The exit code stays 2. By @viftode4 in #229.

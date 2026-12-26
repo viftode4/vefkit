@@ -1,0 +1,102 @@
+[
+  {
+    "file": ".claude/settings.json",
+    "line": 3,
+    "column": 5
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 4,
+    "column": 5
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 5,
+    "column": 13
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 7,
+    "column": 7
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 8,
+    "column": 20
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 9,
+    "column": 7
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 10,
+    "column": 18
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 12,
+    "column": 9
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 13,
+    "column": 9
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 14,
+    "column": 19
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 15,
+    "column": 19
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 16,
+    "column": 9
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 17,
+    "column": 41
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 18,
+    "column": 55
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 18,
+    "column": 72
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 19,
+    "column": 62
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 20,
+    "column": 9
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 21,
+    "column": 9
+  },
+  {
+    "file": ".claude/settings.json",
+    "line": 22,
+    "column": 38
+  },
+  {
+    "file": "sub/.claude/settings.local.json",
+    "line": 1,
+    "column": 12
+  }
+]

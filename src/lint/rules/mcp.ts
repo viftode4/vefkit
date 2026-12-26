@@ -15,7 +15,7 @@ const MCP = ["mcp"] as const;
 export const MCP_TYPES = ["stdio", "http", "sse", "ws", "streamable-http", "sdk"] as const;
 const REMOTE_TYPES = new Set(["http", "sse", "ws", "streamable-http"]);
 
-function tree(file: LintFile): JsonNode | null {
+export function tree(file: LintFile): JsonNode | null {
   try {
     return parseJsonTree(file.text);
   } catch {
@@ -23,7 +23,7 @@ function tree(file: LintFile): JsonNode | null {
   }
 }
 
-function at(file: LintFile, offset: number, message: string): RuleFinding {
+export function at(file: LintFile, offset: number, message: string): RuleFinding {
   return { ...positionAt(file.text, offset), message };
 }
 
