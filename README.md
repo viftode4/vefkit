@@ -978,6 +978,7 @@ skill/name-mismatch
 | `mcp/insecure-url` | warning | A server `url` uses `http://` or `ws://` for a host other than `localhost`, `127.x.x.x`, `[::1]` or `*.localhost`. | |
 | `mcp/deprecated-transport` | warning | A server has `"type": "sse"`. Claude Code documents the SSE transport as deprecated; use `"type": "http"` where the server offers it. | |
 | `mcp/duplicate-server` | warning | A server name appears twice under `mcpServers`: only the last entry is used. | yes |
+| `mcp/unpinned-package` | warning | A server is started with `npx`, `pnpx`, `bunx` or `uvx` and a package without an exact version (`pkg`, `pkg@latest`, `pkg@^1`). Pin it: `pkg@1.2.3`, `pkg==1.2.3` for `uvx`. Paths, URLs and git references are not checked. | |
 | `settings/hook-schema` | error | In the `hooks` of `.claude/settings.json` or `settings.local.json`: a misspelled event name or hook type, a missing required field, or a wrong type (the groups, `matcher`, `hooks`, `type`, the required fields, `args`, `timeout`). A name that is not close to a documented one is only a warning. | |
 | `settings/hook-command-not-found` | warning | A hook `command` that is a relative path, or starts with `$CLAUDE_PROJECT_DIR`, does not exist in the project. | |
 | `settings/ignored-permission` | warning | `permissions.defaultMode` is not a documented mode, or is `auto` or `bypassPermissions` in `.claude/settings.json` or `settings.local.json` of a project, where Claude Code ignores it. | |

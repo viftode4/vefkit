@@ -87,6 +87,10 @@ release notes can credit its author.
   deep: the files past the limit are not loaded) and `mcp/deprecated-transport`
   (`"type": "sse"` in `.mcp.json`; Claude Code documents SSE as deprecated in
   favour of HTTP).
+- Lint rule `mcp/unpinned-package`: a server started with `npx`, `pnpx`, `bunx`
+  or `uvx` and a package without an exact version runs whatever was published
+  last; the MCP guide on local server security says to install a specific
+  version.
 
 ### Changed
 
