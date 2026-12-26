@@ -245,6 +245,14 @@ export const SECRET_RULES: readonly SecretRule[] = [
     rotate: "https://cloud.digitalocean.com/account/api/tokens",
   },
   {
+    // rubygems.org generates the key as "rubygems_" and SecureRandom.hex(24): 48 lowercase hex characters.
+    id: "rubygems-key",
+    description: "RubyGems.org API key",
+    regex: /\brubygems_[0-9a-f]{48}\b/g,
+    previewPrefix: "rubygems_",
+    rotate: "https://rubygems.org/profile/api_keys",
+  },
+  {
     // `curl -u user:password` and `--user user:password`. A lone user name
     // (curl prompts) and shell variables are not findings. The gap between
     // "curl" and the flag is bounded so a long line stays linear.

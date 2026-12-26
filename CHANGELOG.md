@@ -17,6 +17,8 @@ release notes can credit its author.
   unknown field without an error, so the misspelling silently does nothing.
   `skill/frontmatter` also reports a `compatibility` text over 500 characters,
   the limit of the Agent Skills specification.
+- Secret scan detects RubyGems.org API keys (`rubygems-key`).
+  By @Kartikey22196 in #249.
 - A `pypi-token` secret rule for PyPI API tokens (`pypi-` followed by 85 or more
   characters), closes #224. By @viftode4 in #232.
 - Secret scan detects Grafana service account tokens (`grafana-token`).
