@@ -79,6 +79,10 @@ release notes can credit its author.
 - `vefkit doctor` notes a branch without an upstream and commits that were
   never pushed, so a scheduled `archive --push` that keeps failing does not go
   unseen. The count uses the local copy of the remote branch; no network call.
+- Lint rules `memory/import-depth` (a chain of `@import`s more than four hops
+  deep: the files past the limit are not loaded) and `mcp/deprecated-transport`
+  (`"type": "sse"` in `.mcp.json`; Claude Code documents SSE as deprecated in
+  favour of HTTP).
 
 ### Changed
 

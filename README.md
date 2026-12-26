@@ -959,6 +959,7 @@ skill/name-mismatch
 | --- | --- | --- | --- |
 | `no-secrets` | error | A credential in a skill, `.mcp.json`, settings or `.claude` Markdown file, found with the same rules as `vefkit archive`. The value is never printed. | |
 | `memory/broken-reference` | error | An `@path` import or a relative Markdown link in `CLAUDE.md`, `CLAUDE.local.md` or `AGENTS.md` points to a file that does not exist. | |
+| `memory/import-depth` | warning | An `@import` starts a chain more than four hops deep (a file that imports a file that imports …). Claude Code stops at four, so the files past that are not loaded. | |
 | `memory/too-long` | warning | The file has more lines than `maxLines` (default 400). | |
 | `memory/no-secrets` | error | A credential in a memory file, which every session loads. | |
 | `memory/duplicate-heading` | off | The same heading appears twice at one level of the same section. | |
@@ -975,6 +976,7 @@ skill/name-mismatch
 | `mcp/hard-coded-secret` | error | A string in `.mcp.json` (`env`, `headers`, `args` or anywhere else) matches a secret rule. The message names the field and suggests `${VAR}`; the value is never printed. | |
 | `mcp/command-not-found` | warning | A server `command` is not on `PATH`, or a relative command path does not exist. `npx`, `uvx`, `docker` and values with `${VAR}` are not checked. | |
 | `mcp/insecure-url` | warning | A server `url` uses `http://` or `ws://` for a host other than `localhost`, `127.x.x.x`, `[::1]` or `*.localhost`. | |
+| `mcp/deprecated-transport` | warning | A server has `"type": "sse"`. Claude Code documents the SSE transport as deprecated; use `"type": "http"` where the server offers it. | |
 | `mcp/duplicate-server` | warning | A server name appears twice under `mcpServers`: only the last entry is used. | yes |
 | `settings/hook-schema` | error | In the `hooks` of `.claude/settings.json` or `settings.local.json`: a misspelled event name or hook type, a missing required field, or a wrong type (the groups, `matcher`, `hooks`, `type`, the required fields, `args`, `timeout`). A name that is not close to a documented one is only a warning. | |
 | `settings/hook-command-not-found` | warning | A hook `command` that is a relative path, or starts with `$CLAUDE_PROJECT_DIR`, does not exist in the project. | |

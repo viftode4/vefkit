@@ -183,6 +183,13 @@
                 "array"
               ]
             },
+            "memory/import-depth": {
+              "description": "A chain of @imports is deeper than 4 hops, so the files past the limit are not loaded. Default: warning.",
+              "type": [
+                "string",
+                "array"
+              ]
+            },
             "memory/too-long": {
               "description": "The file is longer than maxLines (default 400): long memory files are followed less reliably. Default: warning.",
               "type": [
@@ -290,6 +297,13 @@
             },
             "mcp/insecure-url": {
               "description": "A server url uses http:// or ws:// for a host other than localhost, so traffic and tokens are not encrypted. Default: warning.",
+              "type": [
+                "string",
+                "array"
+              ]
+            },
+            "mcp/deprecated-transport": {
+              "description": "A server uses \"type\": \"sse\", a transport that is deprecated in favour of \"http\". Default: warning.",
               "type": [
                 "string",
                 "array"

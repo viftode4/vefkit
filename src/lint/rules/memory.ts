@@ -25,7 +25,7 @@ export function limit(options: Record<string, unknown>, key: string, fallback: n
  */
 const IMPORT = /(^|[\s(])@((?:\.{1,2}\/)?[A-Za-z0-9_.\-/]+)/g;
 
-function imports(file: LintFile): { line: number; column: number; target: string }[] {
+function imports(file: Pick<LintFile, "lines">): { line: number; column: number; target: string }[] {
   const out: { line: number; column: number; target: string }[] = [];
   for (const entry of markdownLines(file.lines)) {
     if (entry.fenced) continue;
@@ -66,6 +66,62 @@ export const brokenReference: LintRule = {
       if (!ctx.exists(resolveFrom(file, link.path))) {
         findings.push({ line: link.line, column: link.column, message: `link target ${link.target} does not exist` });
       }
+    }
+    return findings;
+  },
+};
+
+/** The documented limit: an import of an import of ... counts hops from the first file. */
+export const MAX_IMPORT_HOPS = 4;
+
+/**
+ * The longest chain of imports that starts at `abs`, as file paths, cut off
+ * one hop past the limit. A file already on the chain is not followed again,
+ * so a cycle ends the walk instead of growing it.
+ */
+function longestChain(abs: string, text: string, ctx: RuleContext, onChain: readonly string[], budget: { reads: number }): string[] {
+  // onChain starts with the file being linted, so it holds one more path than there are hops
+  if (onChain.length > MAX_IMPORT_HOPS + 1) return [];
+  let best: string[] = [];
+  for (const found of imports({ lines: text.split(/\r?\n/) })) {
+    const target = path.resolve(path.dirname(abs), found.target);
+    if (onChain.includes(target) || !/\.(?:md|markdown|mdx|txt)$/i.test(target)) continue;
+    // a wide tree of imports must not turn one lint run into thousands of reads
+    if (budget.reads-- <= 0) break;
+    const inner = ctx.read(target);
+    if (inner === null) continue;
+    const chain = [target, ...longestChain(target, inner, ctx, [...onChain, target], budget)];
+    if (chain.length > best.length) best = chain;
+    // deep enough to report: a longer chain would not change the finding
+    if (onChain.length + best.length > MAX_IMPORT_HOPS + 1) break;
+  }
+  return best;
+}
+
+export const importDepth: LintRule = {
+  id: "memory/import-depth",
+  severity: "warning",
+  description: `A chain of @imports is deeper than ${MAX_IMPORT_HOPS} hops, so the files past the limit are not loaded`,
+  rationale:
+    "Imported files can import other files, with a maximum depth of four hops; an import past that depth is not followed and its instructions never reach the session.",
+  source: "https://code.claude.com/docs/en/memory",
+  checkedAt: "2026-12-26",
+  kinds: MEMORY,
+  check(file, ctx) {
+    const findings: RuleFinding[] = [];
+    const budget = { reads: 500 };
+    for (const found of imports(file)) {
+      const first = resolveFrom(file, found.target);
+      const text = ctx.read(first);
+      if (text === null) continue;
+      const chain = [first, ...longestChain(first, text, ctx, [file.abs, first], budget)];
+      if (chain.length <= MAX_IMPORT_HOPS) continue;
+      const lost = path.basename(chain[MAX_IMPORT_HOPS]!);
+      findings.push({
+        line: found.line,
+        column: found.column,
+        message: `@${found.target} starts a chain of imports more than ${MAX_IMPORT_HOPS} hops deep; ${lost} is past the limit and is not loaded`,
+      });
     }
     return findings;
   },
@@ -205,4 +261,4 @@ export const deadCommand: LintRule = {
   },
 };
 
-export const MEMORY_RULES: readonly LintRule[] = [brokenReference, tooLong, memoryNoSecrets, duplicateHeading, deadCommand];
+export const MEMORY_RULES: readonly LintRule[] = [brokenReference, importDepth, tooLong, memoryNoSecrets, duplicateHeading, deadCommand];

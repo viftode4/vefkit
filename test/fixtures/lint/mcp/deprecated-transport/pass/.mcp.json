@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "docs": { "type": "http", "url": "https://mcp.example.com/mcp" },
+    "live": { "type": "ws", "url": "wss://mcp.example.com/ws" },
+    "sse-proxy": { "command": "node", "args": ["sse.js"] }
+  }
+}

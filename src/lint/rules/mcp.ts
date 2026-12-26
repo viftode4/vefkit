@@ -250,6 +250,26 @@ export const insecureUrl: LintRule = {
   },
 };
 
+export const deprecatedTransport: LintRule = {
+  id: "mcp/deprecated-transport",
+  severity: "warning",
+  description: 'A server uses "type": "sse", a transport that is deprecated in favour of "http"',
+  rationale:
+    'Claude Code documents the SSE transport as deprecated and says to use HTTP servers where available; the MCP specification replaced HTTP+SSE with Streamable HTTP.',
+  source: "https://code.claude.com/docs/en/mcp",
+  checkedAt: "2026-12-26",
+  kinds: MCP,
+  check(file) {
+    const findings: RuleFinding[] = [];
+    for (const server of servers(tree(file))) {
+      const type = member(server.value, "type")?.value;
+      if (type?.type !== "string" || type.value !== "sse") continue;
+      findings.push(at(file, type.start, `server "${server.key}" uses the deprecated SSE transport; if the server offers it, use "type": "http"`));
+    }
+    return findings;
+  },
+};
+
 export const duplicateServer: LintRule = {
   id: "mcp/duplicate-server",
   severity: "warning",
@@ -286,4 +306,4 @@ export const duplicateServer: LintRule = {
   },
 };
 
-export const MCP_RULES: readonly LintRule[] = [invalidJson, mcpSchema, hardCodedSecret, commandNotFound, insecureUrl, duplicateServer];
+export const MCP_RULES: readonly LintRule[] = [invalidJson, mcpSchema, hardCodedSecret, commandNotFound, insecureUrl, deprecatedTransport, duplicateServer];
