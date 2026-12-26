@@ -220,6 +220,14 @@ export const SECRET_RULES: readonly SecretRule[] = [
     rotate: "https://console.groq.com/keys",
   },
   {
+    // Grafana service account tokens: 32 alphanumeric characters and an 8-character lowercase CRC32 checksum.
+    id: "grafana-token",
+    description: "Grafana service account token",
+    regex: /\bglsa_[A-Za-z0-9]{32}_[0-9a-f]{8}\b/g,
+    previewPrefix: "glsa_",
+    rotate: "https://grafana.com/docs/grafana/latest/administration/service-accounts/",
+  },
+  {
     // `curl -u user:password` and `--user user:password`. A lone user name
     // (curl prompts) and shell variables are not findings. The gap between
     // "curl" and the flag is bounded so a long line stays linear.
@@ -335,9 +343,12 @@ export function redactText(text: string, rules: readonly SecretRule[] = activeRe
   // webhook URL in a path is detected only after restoring the scheme slashes.
   // Bound the scheme: an unbounded `[a-z0-9+.-]*` backtracks from every start
   // on long dotted text ("a.a.a…"), which takes quadratic time.
-  const repaired = text.replace(/\b([a-z][a-z0-9+.-]{0,31}):\/([^/])/gi, "$1://$2");
+  const repair = (value: string) => value.replace(/\b([a-z][a-z0-9+.-]{0,31}):\/([^/])/gi, "$1://$2");
+  const sources = [text, repair(text)];
+  // On Windows the same path is written "https:\host\…", with every slash turned.
+  if (text.includes("\\")) sources.push(repair(text.replaceAll("\\", "/")));
   const secrets = new Set<string>();
-  for (const source of [text, repaired]) {
+  for (const source of sources) {
     for (const line of source.split(/\r\n|\r|\n/)) {
       for (const rule of rules) {
         rule.regex.lastIndex = 0;
@@ -350,8 +361,7 @@ export function redactText(text: string, rules: readonly SecretRule[] = activeRe
   }
   const masked = new Set<string>();
   for (const secret of secrets) {
-    masked.add(secret);
-    if (secret.includes("://")) masked.add(secret.replace("://", ":/"));
+    for (const form of [secret, secret.replace("://", ":/")]) masked.add(form).add(form.replaceAll("/", "\\"));
   }
   let out = text;
   for (const secret of [...masked].sort((a, b) => b.length - a.length)) {
