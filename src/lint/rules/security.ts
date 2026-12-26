@@ -112,7 +112,8 @@ const DOWNLOAD = String.raw`(?:curl|wget|fetch|iwr|irm|Invoke-WebRequest|Invoke-
 const SHELL = String.raw`(?:sudo\s+(?:-\S+\s+)*)?(?:env\s+)?(?:\S*/)?(?:sh|bash|zsh|dash|ksh|fish|python[0-9.]*|node|perl|ruby|php|pwsh|powershell|iex|Invoke-Expression)\b`;
 /** Download-and-run shapes: `curl … | sh`, `bash <(curl …)`, `sh -c "$(curl …)"`, `iex (irm …)`. */
 export const PIPE_TO_SHELL: readonly RegExp[] = [
-  new RegExp(String.raw`\b${DOWNLOAD}\b[^|;&\n]*\|\s*${SHELL}`, "i"),
+  // `| tee file |` in between keeps a copy and still runs what was downloaded
+  new RegExp(String.raw`\b${DOWNLOAD}\b[^|;&\n]*(?:\|\s*tee\b[^|;&\n]*)?\|\s*${SHELL}`, "i"),
   new RegExp(String.raw`\b(?:sh|bash|zsh|dash|ksh|source|\.)\s+(?:-\S+\s+)*<\(\s*${DOWNLOAD}\b`, "i"),
   new RegExp(String.raw`\b(?:sh|bash|zsh|dash|ksh|eval|python[0-9.]*|node)\b[^|;&\n]*["'\s]\$\(\s*${DOWNLOAD}\b`, "i"),
   /\b(?:iex|Invoke-Expression)\b\s*\(?\s*\(?\s*(?:irm|iwr|Invoke-RestMethod|Invoke-WebRequest|New-Object\s+(?:System\.)?Net\.WebClient)\b/i,

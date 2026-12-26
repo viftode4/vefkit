@@ -106,6 +106,8 @@ release notes can credit its author.
   compared with different separators, so the check was skipped there.
 - On Windows, a secret URL such as a webhook that is part of a file path is
   masked in error messages. Its slashes were turned, so it was not recognised.
+- `security/pipe-to-shell` also reports a download that goes through `tee`
+  before the shell (`curl … | tee install.sh | sh`).
 
 ### Security
 
