@@ -99,7 +99,7 @@ test("archive turns a CODEX_HOME folder into one page per session and counts com
   const lines: string[] = [];
   const result = runArchive(config, { dryRun: true, verbose: true }, l => lines.push(l));
   const out = lines.join("\n");
-  assert.ok(out.includes(`${path.join(root, "codex-home", "sessions")} (codex preset, CODEX_HOME) → codex/`), out);
+  assert.ok(out.includes(`${path.join(root, "codex-home", "sessions").replaceAll("\\", "/")} (codex preset, CODEX_HOME) → codex/`), out);
   assert.ok(out.includes("2026/12/01/rollout-2026-12-01T10-00-00-aaaa.session.md"), out);
   assert.ok(out.includes("Codex: 1 candidate, 1 with replies"), out);
   assert.ok(out.includes("rollout-2026-12-01T11-00-00-bbbb.jsonl.zst") && out.includes("compressed Codex session"), out);

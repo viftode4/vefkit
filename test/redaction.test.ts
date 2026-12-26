@@ -55,6 +55,7 @@ function buildSamples(): Record<string, RuleSample> {
       secret: discordToken,
     },
     "stripe-key": whole("sk_" + "live_" + rep(MIXED, 24)),
+    "cloudflare-token": whole("cfut_" + rep(MIXED, 40)),
     "npm-token": whole("npm" + "_" + rep(MIXED, 36)),
     "twilio-key": whole("S" + "K" + rep("a1b2c3d4e5f6", 32)),
     "telegram-bot-token": whole("123456789" + ":" + rep(MIXED + "_-", 35)),
@@ -63,6 +64,7 @@ function buildSamples(): Record<string, RuleSample> {
     "replicate-token": whole("r8" + "_" + rep(MIXED, 37)),
     "sendgrid-key": whole("SG" + "." + rep(MIXED + "_-", 22) + "." + rep(MIXED + "_-", 43)),
     "groq-key": whole("gsk" + "_" + rep(MIXED, 52)),
+    "grafana-token": whole("glsa" + "_" + rep(MIXED, 32) + "_" + "0a1b2c3d"),
     "curl-user-password": {
       line: "curl -u " + "admin:" + curlPassword + " https://api.internal/v1/jobs",
       secret: curlPassword,
@@ -143,6 +145,19 @@ test("every rule in every runArchive mode shows at most its public prefix", () =
   }
 });
 
+test("a secret inside a Windows path is masked: path.join turns the slashes of a URL", () => {
+  for (const rule of SECRET_RULES) {
+    const { line, secret } = samples[rule.id]!;
+    const file = path.win32.join("C:\\Users\\tester\\notes", line, "a.md");
+    const out = redactText(`could not read ${file}`);
+    assert.ok(out.startsWith("could not read C:\\Users\\tester\\notes\\"), `${rule.id}: ${out}`);
+    assertNoSecretInOutput([out], secret);
+    assertNoSecretInOutput([out], path.win32.normalize(secret));
+  }
+  const plain = "could not read C:\\Users\\tester\\notes\\2026\\a.md";
+  assert.equal(redactText(plain), plain);
+});
+
 test("config and git error messages never print a secret in a path or message", () => {
   for (const rule of SECRET_RULES) {
     const sample = samples[rule.id]!;
@@ -169,7 +184,9 @@ test("config and git error messages never print a secret in a path or message", 
     }
 
     // A local remote whose path holds the secret: git's own stderr echoes it.
-    execFileSync("git", ["remote", "add", "origin", path.join(repo, sample.line)], { cwd: repo });
+    // As a file URL: git for Windows takes "C:\\…\\https:\\…" for an ssh host and echoes nothing.
+    const remote = path.join(repo, sample.line).replaceAll("\\", "/");
+    execFileSync("git", ["remote", "add", "origin", `file://${remote.startsWith("/") ? "" : "/"}${remote}`], { cwd: repo });
     const gitErrorCases: (() => unknown)[] = [
       () => pullRebase(repo),
       () => stagedBytes(repo, sample.line),
@@ -321,7 +338,8 @@ test("CLI usage, filesystem errors and VEFKIT_DEBUG stacks are masked", async ()
     const regular = path.join(notes, `${secret}.md`);
     writeFileSync(regular, "note\n");
     errors.length = 0;
-    assert.equal(await main(["scan", path.join(regular, "child")]), 3);
+    // Windows reports the same path as missing, which is a usage error.
+    assert.equal(await main(["scan", path.join(regular, "child")]), process.platform === "win32" ? 2 : 3);
     assertNoSecretInOutput(errors, secret);
 
     // A non-ConfigError stack printed with VEFKIT_DEBUG must be masked too.

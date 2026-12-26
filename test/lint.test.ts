@@ -67,7 +67,7 @@ test("classify knows the agent files and nothing else", () => {
   });
 });
 
-test("discovery walks the folder, skips noise folders and symlinks, and sorts by path", { skip: process.platform === "win32" }, () => {
+test("discovery walks the folder, skips noise folders and symlinks, and sorts by path", { skip: process.platform === "win32" ? "creating symlinks needs extra rights on Windows" : false }, () => {
   const dir = project({
     "CLAUDE.md": "a\n", "pkg/AGENTS.md": "a\n", "skills/x/SKILL.md": "a\n", ".mcp.json": "{}", ".claude/settings.json": "{}",
     "node_modules/dep/CLAUDE.md": "ignored\n", ".git/CLAUDE.md": "ignored\n", "dist/AGENTS.md": "ignored\n",

@@ -25,8 +25,8 @@ const FAKE_TOKEN = "ghp" + "_" + "aB3dE6gH9".repeat(4);
 /** Programs the fixtures treat as installed: PATH points at an injected folder. */
 const FIXTURE_BIN = path.resolve("/fixture-bin");
 export const FIXTURE_ENV: LintEnvironment = {
-  env: { PATH: [FIXTURE_BIN, path.resolve("/fixture-empty")].join(":") },
-  platform: "linux",
+  env: { PATH: [FIXTURE_BIN, path.resolve("/fixture-empty")].join(path.delimiter) },
+  platform: process.platform,
   exists: (abs) => (abs.startsWith(FIXTURE_BIN) ? abs === path.join(FIXTURE_BIN, "node") : existsSync(abs)),
 };
 
@@ -131,13 +131,13 @@ test("memory/too-long takes maxLines from the config", () => {
 test("memory/dead-command stays silent without a package.json or with one it cannot parse", () => {
   const rule = LINT_RULES.find((r) => r.id === "memory/dead-command")!;
   const text = "Run `npm run nope`.\n";
-  const file = { abs: "/p/CLAUDE.md", rel: "CLAUDE.md", kind: "memory" as const, text, lines: text.split("\n") };
+  const file = { abs: path.resolve("/p/CLAUDE.md"), rel: "CLAUDE.md", kind: "memory" as const, text, lines: text.split("\n") };
   const run = (read: (abs: string) => string | null) => runRules([file], { rules: {} }, [rule], { read });
   assert.deepEqual(run(() => null), []);
   assert.deepEqual(run(() => "{ broken"), []);
   assert.equal(run((abs) => (abs === path.resolve("/p/package.json") ? "{}" : null)).length, 1);
   // the nearest package.json wins, also when it is above the file
-  const nested = { ...file, abs: "/p/docs/deep/CLAUDE.md" };
+  const nested = { ...file, abs: path.resolve("/p/docs/deep/CLAUDE.md") };
   const found = runRules([nested], { rules: {} }, [rule], {
     read: (abs) => (abs === path.resolve("/p/package.json") ? `{"scripts":{"nope":"x"}}` : null),
   });

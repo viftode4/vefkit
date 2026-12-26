@@ -10,13 +10,20 @@ release notes can credit its author.
 ## [Unreleased]
 
 ### Added
+- Secret scan now detects Grafana service account tokens (`grafana-token`).
 
+- A `cloudflare-token` secret rule for Cloudflare API tokens (`cfk_`, `cfut_`,
+  `cfat_` prefixes, 40 or more characters after the prefix), closes #223.
 - A GitHub Action in this repository: `uses: VefkHQ/vefkit@<ref>` runs `scan`
   or `lint`, fails the step on a finding and shows it on its file and line in
   the pull request, redacted. It needs no token (#23).
 - `vefkit scan -` reads standard input and scans it, reported as `(stdin)`.
   Input over 10 MB is refused, and nothing is read when no input is piped.
   By @viftode4 in #214.
+- `vefkit scan --staged` checks what `git commit` is about to record, not the
+  files on disk. The plain git hook in the README is now that one line; the old
+  one missed a secret that was staged and then removed only from the file.
+  By @mehmetalikaner in #235.
 
 ### Changed
 
@@ -37,6 +44,8 @@ release notes can credit its author.
 - `vefkit archive` on Windows checks the approved commands in
   `.claude/settings.json` and `.claude/settings.local.json`. The two paths were
   compared with different separators, so the check was skipped there.
+- On Windows, a secret URL such as a webhook that is part of a file path is
+  masked in error messages. Its slashes were turned, so it was not recognised.
 
 ### Security
 
