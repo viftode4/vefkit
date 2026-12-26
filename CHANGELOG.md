@@ -61,6 +61,10 @@ release notes can credit its author.
   -a`, or `--password` of `mysql`, `mysqldump`, `mariadb` and `wget`) and
   `api-key-header` (the value of an `X-API-Key` header). Shell variables and
   `--password-stdin` are not findings.
+- Secret rule `basic-auth-header`: an `Authorization: Basic` value that is
+  valid base64 of `user:password`. The decoded text is never printed; the
+  samples that documentation uses are not findings. A value that the check of
+  approved commands in a Claude settings file also sees is reported once.
 
 ### Changed
 

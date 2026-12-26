@@ -36,6 +36,7 @@ function buildSamples(): Record<string, RuleSample> {
   const awsSecret = rep("wJalrXUtnFEMI/K7MDENG+bPxRfiCY", 40);
   const curlPassword = rep(MIXED, 18);
   const bearerToken = rep(MIXED + "._~", 40);
+  const basicValue = Buffer.from("admin:" + rep(MIXED, 18)).toString("base64");
   const slackWebhook =
     "https://" + "hooks.slack.com" + "/services/" + "T" + rep(MIXED, 12) + "/B" + rep(MIXED, 12) + "/" + rep(MIXED, 24);
   return {
@@ -79,6 +80,7 @@ function buildSamples(): Record<string, RuleSample> {
       line: "Authorization: " + "Bearer " + bearerToken,
       secret: bearerToken,
     },
+    "basic-auth-header": { line: "Authorization: " + "Basic " + basicValue, secret: basicValue },
     "api-key-header": { line: "X-API-Key: " + bearerToken, secret: bearerToken },
     "command-password": { line: "sshpass -p " + curlPassword + " ssh deploy@host", secret: curlPassword },
     "url-credentials": {
@@ -126,6 +128,7 @@ test("every built-in rule has a redaction sample", () => {
     "aws-secret-key",
     "curl-user-password",
     "bearer-token",
+    "basic-auth-header",
     "api-key-header",
     "command-password",
   ]) {

@@ -23,6 +23,8 @@ export interface SecretRule {
   rotate?: string;
   /** `secrets.allowPatterns` of the config: a value that matches one is not a finding */
   allow?: readonly RegExp[];
+  /** a check the regex cannot make; a match it refuses is not a finding. It must never print or keep the value. */
+  accept?: (value: string) => boolean;
 }
 
 export interface SecretFinding {
@@ -299,6 +301,16 @@ export const SECRET_RULES: readonly SecretRule[] = [
     group: 1,
   },
   {
+    // RFC 7617: the value is base64 of "user:password", which anyone can
+    // decode. Only a value that decodes to exactly that is a finding; what
+    // does not decode is left to the check of approved commands.
+    id: "basic-auth-header",
+    description: "Password in an Authorization: Basic header",
+    regex: /\bAuthorization\\?["']?\s*[:=]\s*\\?["']?Basic\s+([A-Za-z0-9+/]{8,}={0,2})/gi,
+    group: 1,
+    accept: isBasicCredential,
+  },
+  {
     // The header most HTTP APIs use for a key that is not a bearer token.
     id: "api-key-header",
     description: "Key in an X-API-Key header",
@@ -365,6 +377,34 @@ export function matchesAllowPatterns(value: string, allow: readonly RegExp[] | u
 function isSuppressed(rule: SecretRule, value: string): boolean {
   if (rule.group === undefined && rule.id !== "private-key" && SAMPLE_TOKEN.test(value)) return true;
   return matchesAllowPatterns(value, rule.allow);
+}
+
+/** Pairs that documentation uses for HTTP Basic; the first is the example of RFC 7617. */
+const BASIC_SAMPLES = new Set(["Aladdin:open sesame", "user:password", "username:password", "user:pass"]);
+
+/**
+ * True when a Basic value is valid base64 of printable `user:password` text
+ * with a password of four characters or more that is not a placeholder. The decoded text stays in this
+ * function: it is never returned, logged or put in an error.
+ */
+function isBasicCredential(value: string): boolean {
+  if (value.length % 4 !== 0) return false;
+  const bytes = Buffer.from(value, "base64");
+  // Buffer.from drops what it cannot read, so a round trip proves the value was base64
+  if (bytes.toString("base64") !== value) return false;
+  let text: string;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return false;
+  }
+  if (/[\u0000-\u001f\u007f]/.test(text)) return false;
+  const colon = text.indexOf(":");
+  if (colon < 1) return false;
+  const password = text.slice(colon + 1);
+  // four characters at least, as for a password in a curl command
+  if (password.length < 4 || BASIC_SAMPLES.has(text)) return false;
+  return !PLACEHOLDER.test(password);
 }
 
 function looksLikePlaceholder(value: string): boolean {
@@ -541,6 +581,7 @@ function scanLines(
         for (const m of text.matchAll(rule.regex)) {
           const secret = m[rule.group ?? 0] ?? m[0];
           if (rule.group !== undefined && looksLikePlaceholder(secret)) continue;
+          if (rule.accept && !rule.accept(secret)) continue;
           // only the catch-all rule reads a path or a variable name as "not a secret";
           // a value matched by its own format (an AWS secret key may start with "/") is one
           if (rule.id === "generic-secret" && looksLikeReference(secret)) continue;

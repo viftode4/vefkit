@@ -39,6 +39,7 @@ function buildSamples(): Record<string, Sample> {
   const discordToken = rep(MIXED + "_-", 68);
   const curlPassword = rep(MIXED, 18);
   const bearer = rep(MIXED + "._~", 40);
+  const basic = Buffer.from("admin:" + rep(MIXED, 18)).toString("base64");
   const awsSecret = rep("wJalrXUtnFEMI/K7MDENG+bPxRfiCY", 40);
   const raw: Record<string, { text: string; secret?: string }> = {
     "private-key": { text: `-----BEGIN ${"RSA"} PRIVATE KEY-----` },
@@ -78,6 +79,7 @@ function buildSamples(): Record<string, Sample> {
     "digitalocean-token": { text: "dop_v1_" + rep("0a1b2c3d4e5f6789", 64) },
     "curl-user-password": { text: "curl -u " + "admin:" + curlPassword + " https://api.internal/v1", secret: curlPassword },
     "bearer-token": { text: "Authorization: " + "Bearer " + bearer, secret: bearer },
+    "basic-auth-header": { text: "Authorization: " + "Basic " + basic, secret: basic },
     "api-key-header": { text: "X-API-Key: " + bearer, secret: bearer },
     "command-password": { text: "sshpass -p " + curlPassword + " ssh deploy@host", secret: curlPassword },
     jwt: { text: "eyJ" + rep(MIXED, 20) + "." + "eyJ" + rep(MIXED, 30) + "." + rep(MIXED, 30) },

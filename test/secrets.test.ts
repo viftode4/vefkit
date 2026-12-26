@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 import { SECRET_RULES, isBinary, scanBuffer, scanFile, scanText } from "../src/archive/secrets.js";
+import { checkClaudeSettings } from "../src/archive/claude-settings.js";
 import { RULE_SAMPLES, samples } from "./helpers/secret-samples.js";
 
 const rep = (chars: string, n: number) => chars.repeat(Math.ceil(n / chars.length)).slice(0, n);
@@ -470,4 +471,19 @@ test("the allow marker counts only as a whole word", () => {
   }
   assert.equal(scanText(`vefkit-allow-next-lines\n${key}`).length, 1);
   assert.deepEqual(scanText(`<!--vefkit-allow-next-line-->\n${key}`), []);
+});
+
+test("basic-auth-header and the approved-command check report one credential once", () => {
+  const value = Buffer.from("deploy:" + rep(MIXED, 18)).toString("base64");
+  const settings = JSON.stringify({ permissions: { allow: [`Bash(curl -H 'Authorization: Basic ${value}' https://api.internal)`] } });
+  const byLine = scanText(settings);
+  assert.deepEqual(byLine.map((f) => [f.rule, f.preview]), [["basic-auth-header", `******** (${value.length} chars)`]]);
+  // the entry check sees the digests of the line scan, as archive and scan pass them
+  const seen = new Set(byLine.flatMap((f) => (f.digest ? [f.digest] : [])));
+  assert.deepEqual(checkClaudeSettings(Buffer.from(settings), { seenDigests: seen }).findings, []);
+  // without the line scan the entry check still reports it, so nothing is lost when the rule is disabled
+  const alone = checkClaudeSettings(Buffer.from(settings)).findings;
+  assert.deepEqual(alone.map((f) => f.rule), ["claude-permission-allow"]);
+  // the decoded pair is in no finding
+  assert.ok(!JSON.stringify([...byLine, ...alone]).includes("deploy:"));
 });

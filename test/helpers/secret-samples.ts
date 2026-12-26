@@ -248,6 +248,29 @@ export const RULE_SAMPLES: Record<string, RuleSamples> = {
       UUID,
     ],
   },
+  "basic-auth-header": {
+    match: [
+      "Authorization: " + "Basic " + Buffer.from("admin:" + rep(MIXED, 18)).toString("base64"),
+      "curl -H 'authorization: basic " + Buffer.from("deploy:" + rep(MIXED, 17)).toString("base64") + "' https://api.internal",
+    ],
+    noMatch: [
+      "Authorization: Basic <base64 of user:password>",
+      "Authorization: Basic $CREDENTIALS",
+      // the example of RFC 7617 and the pairs documentation uses
+      "Authorization: Basic " + Buffer.from("Aladdin:open " + "sesame").toString("base64"),
+      "Authorization: Basic " + Buffer.from("user:" + "password").toString("base64"),
+      "Authorization: Basic " + Buffer.from("username:" + "password").toString("base64"),
+      // base64, but not user:password
+      "Authorization: Basic " + Buffer.from("no colon in this text!!!").toString("base64"),
+      "Authorization: Basic " + Buffer.from("admin:").toString("base64"),
+      "Authorization: Basic " + Buffer.from("admin:abc").toString("base64"),
+      "Authorization: Basic " + Buffer.from("admin:<password>").toString("base64"),
+      "Authorization: Basic " + Buffer.from([0x61, 0x3a, 0xff, 0xfe, 0x00, 0x01]).toString("base64"),
+      // not base64 at all
+      "Authorization: Basic " + rep(MIXED, 30),
+      UUID,
+    ],
+  },
   "api-key-header": {
     match: ["X-API-Key: " + rep(MIXED, 32), "curl -H 'x-api-key: " + rep(MIXED, 32) + "' https://api.internal"],
     noMatch: ["X-API-Key: $API_KEY", "X-API-Key: <your key>", "X-API-Key: " + rep(MIXED, 19), UUID],
