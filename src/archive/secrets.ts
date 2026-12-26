@@ -239,18 +239,18 @@ export const SECRET_RULES: readonly SecretRule[] = [
     rotate: "https://grafana.com/docs/grafana/latest/administration/service-accounts/",
   },
   {
-    id: "digitalocean-token",
-    description: "DigitalOcean access token",
-    regex: /\b(?:dop|doo|dor)_v1_[0-9a-f]{64}\b/g,
-    rotate: "https://cloud.digitalocean.com/account/api/tokens",
-  },
-  {
     // rubygems.org generates the key as "rubygems_" and SecureRandom.hex(24): 48 lowercase hex characters.
     id: "rubygems-key",
     description: "RubyGems.org API key",
     regex: /\brubygems_[0-9a-f]{48}\b/g,
     previewPrefix: "rubygems_",
     rotate: "https://rubygems.org/profile/api_keys",
+  },
+  {
+    id: "digitalocean-token",
+    description: "DigitalOcean access token",
+    regex: /\b(?:dop|doo|dor)_v1_[0-9a-f]{64}\b/g,
+    rotate: "https://cloud.digitalocean.com/account/api/tokens",
   },
   {
     // `curl -u user:password` and `--user user:password`. A lone user name
