@@ -11,6 +11,12 @@ release notes can credit its author.
 
 ### Added
 
+- `vefkit lint`: new rule `skill/misspelled-field` (warning) reports a
+  `SKILL.md` frontmatter field that is at most two characters away from a known
+  one, such as `allowed_tools` for `allowed-tools`. Claude Code ignores an
+  unknown field without an error, so the misspelling silently does nothing.
+  `skill/frontmatter` also reports a `compatibility` text over 500 characters,
+  the limit of the Agent Skills specification.
 - A `pypi-token` secret rule for PyPI API tokens (`pypi-` followed by 85 or more
   characters), closes #224. By @viftode4 in #232.
 - Secret scan detects Grafana service account tokens (`grafana-token`).
