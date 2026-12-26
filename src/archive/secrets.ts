@@ -472,8 +472,12 @@ function looksLikeReference(value: string): boolean {
   return rest !== value && /^[\w./:~\\-]*$/.test(rest);
 }
 
-/** Names that say the value is a digest of something, not the thing itself. */
-const DIGEST_NAME = /hash|sha1|sha256|sha512|md5|digest|checksum|fingerprint/i;
+/**
+ * Names that say the value is a digest of something, not the thing itself. The
+ * word must end the name: `secret_hash` is a digest, `HASH_SECRET` and
+ * `hmac_sha256_secret` are keys.
+ */
+const DIGEST_NAME = /(?:hash|sha1|sha256|sha512|md5|digest|checksum|fingerprint)(?:_?hex)?$/i;
 /** Hex in one case, at the lengths of MD5, SHA-1, SHA-256 and SHA-512. */
 const DIGEST_VALUE = /^(?:[0-9a-f]{32}|[0-9a-f]{40}|[0-9a-f]{64}|[0-9a-f]{128}|[0-9A-F]{32}|[0-9A-F]{40}|[0-9A-F]{64}|[0-9A-F]{128})$/;
 const UUID_VALUE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

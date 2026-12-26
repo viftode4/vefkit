@@ -78,7 +78,7 @@ release notes can credit its author.
 
 - `generic-secret` no longer reports a digest or an identifier because its name
   contains `secret`, `token` or `password`: hex of a digest's length under a
-  name with `hash`, `sha256`, `md5`, `digest`, `checksum` or `fingerprint`,
+  name that ends in `hash`, `sha256`, `md5`, `digest`, `checksum` or `fingerprint`,
   and a UUID under a name that ends in `_id` or `Id`. By @mahabub407 in #259.
 - `vefkit scan` no longer says "clean" when it read no file (an empty folder,
   or only binary files). It prints `! Secret scan: nothing was checked.` with

@@ -319,6 +319,11 @@ test("generic-secret skips a digest or an id under a secret-like name, and still
     `client_secret_id = "${rep(MIXED, 32)}"`,
     `client_secret = "${uuid}"`,
     `secret_hash = "${hex(20)}${hex(20).toUpperCase()}"`,
+    // the digest word does not end the name: these are keys
+    `HASH_SECRET = "${hex(32)}"`,
+    `hmac_sha256_secret = "${hex(64)}"`,
+    `"md5SecretKey": "${hex(32)}"`,
+    `hashicorp_token = "${hex(40)}"`,
   ];
   const findings = scanText(reported.join("\n"));
   assert.deepEqual(findings.map((f) => [f.rule, f.line]), reported.map((_, i) => ["generic-secret", i + 1]));
