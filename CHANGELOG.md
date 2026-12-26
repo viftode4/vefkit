@@ -11,6 +11,8 @@ release notes can credit its author.
 
 ### Added
 
+- `vefkit help <command>` prints the same usage as `vefkit <command> --help`,
+  with the usual hint and exit code 2 for unknown commands. By @trydavidqix in #243.
 - `vefkit lint`: new rule `skill/misspelled-field` (warning) reports a
   `SKILL.md` frontmatter field that is at most two characters away from a known
   one, such as `allowed_tools` for `allowed-tools`. Claude Code ignores an
