@@ -11,6 +11,8 @@ release notes can credit its author.
 
 ### Added
 
+- A `pypi-token` secret rule for PyPI API tokens (`pypi-` followed by 85 or more
+  characters), closes #224. By @viftode4 in #232.
 - Secret scan detects Grafana service account tokens (`grafana-token`).
   By @miki8013 in #233.
 - Secret scan detects Cloudflare API tokens (`cloudflare-token`: `cfk_`,

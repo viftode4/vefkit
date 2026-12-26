@@ -158,6 +158,10 @@ export const RULE_SAMPLES: Record<string, RuleSamples> = {
       `gsk_client_config`,
     ],
   },
+  "pypi-token": {
+    match: ["pypi" + "-" + rep(MIXED, 85)],
+    noMatch: ["pypi" + "-" + rep(MIXED, 84), "pypi-publish-helper", UUID],
+    },
   "grafana-token": {
     match: ["glsa" + "_" + rep(MIXED, 32) + "_" + "0a1b2c3d"],
     noMatch: [

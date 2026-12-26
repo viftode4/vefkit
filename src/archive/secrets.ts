@@ -220,6 +220,14 @@ export const SECRET_RULES: readonly SecretRule[] = [
     rotate: "https://console.groq.com/keys",
   },
   {
+    // PyPI documents "pypi-" followed by at least 85 characters from A-Z, a-z, 0-9, - and _, with no upper limit.
+    id: "pypi-token",
+    description: "PyPI API token",
+    regex: /\bpypi-[A-Za-z0-9_-]{85,}/g,
+    previewPrefix: "pypi-",
+    rotate: "https://pypi.org/manage/account/token/",
+    },
+    {
     // Grafana service account tokens: 32 alphanumeric characters and an 8-character lowercase CRC32 checksum.
     id: "grafana-token",
     description: "Grafana service account token",
