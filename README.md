@@ -584,6 +584,12 @@ start of a line, after `;`, `|`, `&`, a quote, `run:` or `RUN`, with `sudo`,
 `env`, a path or `docker exec` in front. A container called `mysql` in
 `docker run --name mysql -p3306:3306` or a file called `mysql.c` is not one.
 
+`url-query-secret` finds a credential in the query string of an `http(s)` URL
+(`?api_key=…`, `access_token`, `auth_token`, `client_secret`, `token`,
+`secret`, `password`), 16 characters or more. Other parameter names
+(`page_token`, `code_challenge`, `state`) are not read. `bearer-token` also
+reads the `Token` scheme (`Authorization: Token …`).
+
 `basic-auth-header` finds an `Authorization: Basic` value, but only when it is
 valid base64 that decodes to printable `user:password` text with a password of
 four characters or more. The decoded text is never printed. The pairs that

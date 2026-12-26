@@ -82,6 +82,7 @@ function buildSamples(): Record<string, Sample> {
     "curl-user-password": { text: "curl -u " + "admin:" + curlPassword + " https://api.internal/v1", secret: curlPassword },
     "bearer-token": { text: "Authorization: " + "Bearer " + bearer, secret: bearer },
     "basic-auth-header": { text: "Authorization: " + "Basic " + basic, secret: basic },
+    "url-query-secret": { text: "https://api.internal/v1/jobs?api_key=" + bearer, secret: bearer },
     "api-key-header": { text: "X-API-Key: " + bearer, secret: bearer },
     "command-password": { text: "sshpass -p " + curlPassword + " ssh deploy@host", secret: curlPassword },
     jwt: { text: "eyJ" + rep(MIXED, 20) + "." + "eyJ" + rep(MIXED, 30) + "." + rep(MIXED, 30) },

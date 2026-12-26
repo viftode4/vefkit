@@ -83,6 +83,7 @@ function buildSamples(): Record<string, RuleSample> {
       secret: bearerToken,
     },
     "basic-auth-header": { line: "Authorization: " + "Basic " + basicValue, secret: basicValue },
+    "url-query-secret": { line: "https://api.internal/v1/jobs?api_key=" + bearerToken, secret: bearerToken },
     "api-key-header": { line: "X-API-Key: " + bearerToken, secret: bearerToken },
     "command-password": { line: "sshpass -p " + curlPassword + " ssh deploy@host", secret: curlPassword },
     "url-credentials": {
@@ -132,6 +133,7 @@ test("every built-in rule has a redaction sample", () => {
     "bearer-token",
     "basic-auth-header",
     "api-key-header",
+    "url-query-secret",
     "command-password",
   ]) {
     const rule = SECRET_RULES.find((r) => r.id === id);

@@ -355,8 +355,29 @@ export const RULE_SAMPLES: Record<string, RuleSamples> = {
       UUID,
     ],
   },
+  "url-query-secret": {
+    match: [
+      "curl 'https://api.internal/v1/jobs?api_key=" + rep(MIXED, 32) + "&page=2'",
+      "GET https://api.internal/v1/me?fields=id&access_token=" + rep(MIXED, 40),
+      `{"url":"https://hooks.internal/in?token=${rep(MIXED, 24)}"}`,
+    ],
+    noMatch: [
+      "https://api.internal/v1/jobs?api_key=$API_KEY",
+      "https://api.internal/v1/jobs?api_key=${API_KEY}&page=2",
+      "https://api.internal/v1/jobs?api_key=<your-api-key>",
+      "https://api.internal/v1/jobs?api_key=YOUR_API_KEY_GOES_HERE",
+      "https://api.internal/v1/jobs?token=" + rep(MIXED, 15),
+      "https://example.com/search?q=" + rep(MIXED, 32) + "&page=2",
+      "https://example.com/reset?token_type=bearer_token_for_users",
+      "https://example.com/list?page_token=" + rep(MIXED, 32),
+      "https://example.com/docs?tokenizer=" + rep(MIXED, 32),
+      "https://example.com/a?id=" + UUID,
+      "see token=" + rep(MIXED, 32) + " in the notes",
+      "https://example.com/watch?v=dQw4w9WgXcQ&list=" + rep(MIXED, 32),
+    ],
+  },
   "bearer-token": {
-    match: ["Authorization: " + "Bearer " + rep(MIXED + "._~", 40)],
+    match: ["Authorization: " + "Bearer " + rep(MIXED + "._~", 40), "http GET api.internal 'Authorization:" + "Token " + rep(MIXED, 40) + "'"],
     noMatch: [
       "Authorization: Bearer $TOKEN",
       "Authorization: Bearer <token>",

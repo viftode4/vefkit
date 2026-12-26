@@ -318,10 +318,11 @@ export const SECRET_RULES: readonly SecretRule[] = [
   },
   {
     // An HTTP header as a command, a log or a JSON string writes it; the
-    // character set is the one RFC 6750 gives a bearer token.
+    // character set is the one RFC 6750 gives a bearer token. "Token" is the
+    // scheme some APIs use for the same thing (Authorization: Token <key>).
     id: "bearer-token",
     description: "Bearer token in an Authorization header",
-    regex: /\bAuthorization\\?["']?\s*[:=]\s*\\?["']?Bearer\s+([A-Za-z0-9._~+/=-]{20,})/gi,
+    regex: /\bAuthorization\\?["']?\s*[:=]\s*\\?["']?(?:Bearer|Token)\s+([A-Za-z0-9._~+/=-]{20,})/gi,
     group: 1,
   },
   {
@@ -360,6 +361,16 @@ export const SECRET_RULES: readonly SecretRule[] = [
         ")\\\\?[\"']?([^\\s\"'$\\\\<]{6,})",
       "gm",
     ),
+    group: 1,
+  },
+  {
+    // A key in the query string of a URL ends up in logs, histories and
+    // transcripts. Only parameter names that say "this is a credential", and
+    // only inside an http(s) URL; the distance from the scheme is bounded.
+    id: "url-query-secret",
+    description: "Secret in the query string of a URL",
+    regex:
+      /\bhttps?:\/\/[^\s"'<>`\\]{1,300}?[?&](?:api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|token|secret|password|passwd)=([A-Za-z0-9._~+%-]{16,})/gi,
     group: 1,
   },
   {
