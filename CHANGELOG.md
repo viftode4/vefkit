@@ -11,14 +11,6 @@ release notes can credit its author.
 
 ### Added
 
-- `vefkit help <command>` prints the same usage as `vefkit <command> --help`,
-  with the usual hint and exit code 2 for unknown commands. By @trydavidqix in #243.
-- `vefkit lint`: new rule `skill/misspelled-field` (warning) reports a
-  `SKILL.md` frontmatter field that is at most two characters away from a known
-  one, such as `allowed_tools` for `allowed-tools`. Claude Code ignores an
-  unknown field without an error, so the misspelling silently does nothing.
-  `skill/frontmatter` also reports a `compatibility` text over 500 characters,
-  the limit of the Agent Skills specification.
 - A `pypi-token` secret rule for PyPI API tokens (`pypi-` followed by 85 or more
   characters), closes #224. By @viftode4 in #232.
 - Secret scan detects Grafana service account tokens (`grafana-token`).
@@ -47,6 +39,14 @@ release notes can credit its author.
   usage text. The exit code stays 2. By @viftode4 in #229.
 - `vefkit rules --format json` includes each secret rule's `rotate` link, or
   `null` when the rule has none. By @trydavidqix in #248.
+- `vefkit help <command>` prints the same usage as `vefkit <command> --help`,
+  with the usual hint and exit code 2 for unknown commands. By @trydavidqix in #243.
+- `vefkit lint`: new rule `skill/misspelled-field` (warning) reports a
+  `SKILL.md` frontmatter field that is at most two characters away from a known
+  one, such as `allowed_tools` for `allowed-tools`. Claude Code ignores an
+  unknown field without an error, so the misspelling silently does nothing.
+  `skill/frontmatter` also reports a `compatibility` text over 500 characters,
+  the limit of the Agent Skills specification.
 
 ### Changed
 

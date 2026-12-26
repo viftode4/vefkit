@@ -174,6 +174,17 @@ test("help <command> prints exactly the same usage as <command> --help", async (
   }
 });
 
+test("help about help itself is the general help", async () => {
+  assert.equal(await main(["help"]), 0);
+  const expected = [...output];
+  for (const arg of ["--help", "-h", "help"]) {
+    output.length = 0;
+    assert.equal(await main(["help", arg]), 0, arg);
+    assert.deepEqual(output, expected, arg);
+  }
+  assert.deepEqual(errors, []);
+});
+
 test("help with an unknown command uses the same error, hint and exit code", async () => {
   for (const name of ["scna", "zzz"]) {
     errors.length = 0;

@@ -37,7 +37,7 @@ function help(): string {
 export async function main(argv: string[]): Promise<number> {
   setRedactionRules();
   const [first, ...rest] = argv;
-  const commandHelp = first === "help" && rest.length > 0;
+  const commandHelp = first === "help" && rest.length > 0 && !["-h", "--help", "help"].includes(rest[0]!);
   const name = commandHelp ? rest[0] : first;
   if (!name || (!commandHelp && (name === "-h" || name === "--help" || name === "help"))) {
     console.log(help());

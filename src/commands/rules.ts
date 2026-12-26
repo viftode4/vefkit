@@ -22,6 +22,7 @@ Options:
                             severity, the document each one enforces and the
                             day it was last compared with it
       --format <text|json>  aligned text (default), or JSON with each rule's pattern
+                            and rotate link (null if unavailable)
   -h, --help                show this help`,
 
   options,
