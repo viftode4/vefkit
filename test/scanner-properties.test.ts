@@ -78,6 +78,8 @@ function buildSamples(): Record<string, Sample> {
     "digitalocean-token": { text: "dop_v1_" + rep("0a1b2c3d4e5f6789", 64) },
     "curl-user-password": { text: "curl -u " + "admin:" + curlPassword + " https://api.internal/v1", secret: curlPassword },
     "bearer-token": { text: "Authorization: " + "Bearer " + bearer, secret: bearer },
+    "api-key-header": { text: "X-API-Key: " + bearer, secret: bearer },
+    "command-password": { text: "sshpass -p " + curlPassword + " ssh deploy@host", secret: curlPassword },
     jwt: { text: "eyJ" + rep(MIXED, 20) + "." + "eyJ" + rep(MIXED, 30) + "." + rep(MIXED, 30) },
     "url-credentials": {
       text: "postgres" + "://" + "admin:" + urlPassword + "@" + "db.internal:5432/app",

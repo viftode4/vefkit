@@ -299,6 +299,24 @@ export const SECRET_RULES: readonly SecretRule[] = [
     group: 1,
   },
   {
+    // The header most HTTP APIs use for a key that is not a bearer token.
+    id: "api-key-header",
+    description: "Key in an X-API-Key header",
+    regex: /\bX-API-Key\\?["']?\s*[:=]\s*\\?["']?([A-Za-z0-9._~+/=-]{20,})/gi,
+    group: 1,
+  },
+  {
+    // A password typed as an argument of a command that takes one: it stays
+    // in the shell history and in every transcript of the session. Shell
+    // variables are not findings. The gap between the command and the flag is
+    // bounded so a long line stays linear.
+    id: "command-password",
+    description: "Password in a command line",
+    regex:
+      /\b(?:sshpass\s+-p|redis-cli\b[^\n]{0,200}?\s-a|docker\s+login\b[^\n]{0,200}?\s(?:-p|--password)|(?:mysql|mysqldump|mariadb|wget)\b[^\n]{0,200}?\s--password)[\s=]+\\?["']?([^\s"'$\\<]{6,})/g,
+    group: 1,
+  },
+  {
     id: "url-credentials",
     description: "Password inside a URL",
     regex: /\b[a-z][a-z0-9+.-]{0,31}:\/\/[^\s:/@'"]+:([^\s:/@'"]{6,})@[^\s/'"]+/gi,

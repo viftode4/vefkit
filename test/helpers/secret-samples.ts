@@ -248,6 +248,28 @@ export const RULE_SAMPLES: Record<string, RuleSamples> = {
       UUID,
     ],
   },
+  "api-key-header": {
+    match: ["X-API-Key: " + rep(MIXED, 32), "curl -H 'x-api-key: " + rep(MIXED, 32) + "' https://api.internal"],
+    noMatch: ["X-API-Key: $API_KEY", "X-API-Key: <your key>", "X-API-Key: " + rep(MIXED, 19), UUID],
+  },
+  "command-password": {
+    match: [
+      "sshpass -p '" + rep(MIXED, 18) + "' ssh deploy@host",
+      "docker login -u deploy -p " + rep(MIXED, 18) + " registry.internal",
+      "docker login --password=" + rep(MIXED, 18) + " registry.internal",
+      "redis-cli -h cache.internal -a " + rep(MIXED, 18) + " ping",
+      "mysqldump --user=app --password=" + rep(MIXED, 18) + " shop",
+      "wget --user=admin --password=" + rep(MIXED, 18) + " https://files.internal/a",
+    ],
+    noMatch: [
+      "docker login -u deploy -p \"$REGISTRY_PASSWORD\" registry.internal",
+      "docker login -u deploy --password-stdin registry.internal",
+      "sshpass -p <password> ssh deploy@host",
+      "mysql --password",
+      "redis-cli -a",
+      UUID,
+    ],
+  },
   "bearer-token": {
     match: ["Authorization: " + "Bearer " + rep(MIXED + "._~", 40)],
     noMatch: [

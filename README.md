@@ -569,6 +569,13 @@ the keyword (`api_key`, `secret`, `token`, `password`, `private_key`), which
 keeps it fast on very long lines: a single unbroken name with more than that
 around the keyword is not matched. A `.` or `-` in the name starts the count again.
 
+Two rules read what is typed into a shell, which is where a session transcript
+keeps most of its secrets: `command-password` finds a password given as an
+argument to `sshpass -p`, `docker login -p`/`--password`, `redis-cli -a`, and
+`--password` of `mysql`, `mysqldump`, `mariadb` and `wget`; `api-key-header`
+finds the value of an `X-API-Key` header. A shell variable (`-p "$PASSWORD"`)
+and `--password-stdin` are not findings.
+
 Base64 is looked into too, because a secret pasted as `echo … | base64` or a
 Kubernetes `Secret` does not show its plain text. A run of 24 or more base64
 characters (standard or URL-safe alphabet, with or without `=` padding) is

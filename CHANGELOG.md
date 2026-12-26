@@ -56,6 +56,11 @@ release notes can credit its author.
   account identity, SCIM and audit kinds. By @ayamzbalie in #250.
 - Secret scan detects crates.io API tokens (`crates-io-token`: `cio` and 32
   letters and digits). By @mahabub407 in #251.
+- Two secret rules for what is typed into a shell: `command-password` (a
+  password given as an argument to `sshpass -p`, `docker login -p`, `redis-cli
+  -a`, or `--password` of `mysql`, `mysqldump`, `mariadb` and `wget`) and
+  `api-key-header` (the value of an `X-API-Key` header). Shell variables and
+  `--password-stdin` are not findings.
 
 ### Changed
 

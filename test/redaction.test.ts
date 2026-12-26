@@ -79,6 +79,8 @@ function buildSamples(): Record<string, RuleSample> {
       line: "Authorization: " + "Bearer " + bearerToken,
       secret: bearerToken,
     },
+    "api-key-header": { line: "X-API-Key: " + bearerToken, secret: bearerToken },
+    "command-password": { line: "sshpass -p " + curlPassword + " ssh deploy@host", secret: curlPassword },
     "url-credentials": {
       line: "DATABASE_URL=" + "postgres://" + "admin:" + urlPassword + "@" + "db.internal:5432/app",
       secret: urlPassword,
@@ -124,6 +126,8 @@ test("every built-in rule has a redaction sample", () => {
     "aws-secret-key",
     "curl-user-password",
     "bearer-token",
+    "api-key-header",
+    "command-password",
   ]) {
     const rule = SECRET_RULES.find((r) => r.id === id);
     assert.ok(rule, id);
