@@ -166,6 +166,10 @@ export const RULE_SAMPLES: Record<string, RuleSamples> = {
       UUID,
     ],
   },
+  "digitalocean-token": {
+    match: ["dop_v1_" + rep("0a1b2c3d4e5f6789", 64), "doo_v1_" + rep("0a1b2c3d4e5f6789", 64), "dor_v1_" + rep("0a1b2c3d4e5f6789", 64)],
+    noMatch: ["dop_v1_" + rep("0a1b2c3d4e5f6789", 63), "dox_v1_" + rep("0a1b2c3d4e5f6789", 64), rep("0a1b2c3d4e5f6789", 64)],
+  },
   "curl-user-password": {
     match: ["curl -u " + "admin:" + rep(MIXED, 18) + " https://api.internal/v1/jobs"],
     noMatch: [
