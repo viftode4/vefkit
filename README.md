@@ -1381,7 +1381,10 @@ vefkit completion <bash|zsh|fish>
 If the only config is `vefkit.config.mjs` or `vefkit.config.js`, `init` refuses
 to create a second config even with `--force`.
 
-`vefkit doctor` is the quickest way to find out why a first run fails:
+`vefkit doctor` is the quickest way to find out why a first run fails, and why a
+scheduled run stopped reaching the remote: with a remote configured it notes a
+branch without an upstream and commits that were never pushed (counted against
+the local copy of the remote branch, without a network call).
 
 ```text
 ✓ Node 22.11.0

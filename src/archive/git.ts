@@ -59,6 +59,30 @@ export function upstream(repo: string): string | null {
   }
 }
 
+/** True when HEAD points at a commit; false in a repo where nothing was committed yet. */
+export function hasCommits(repo: string): boolean {
+  try {
+    git(repo, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Commits on HEAD that the upstream branch does not have, counted against the
+ * remote-tracking ref as it is on disk: no network. Null when there is no
+ * upstream or the count cannot be read.
+ */
+export function unpushed(repo: string): number | null {
+  try {
+    const count = Number(git(repo, ["rev-list", "--count", "@{upstream}..HEAD"]).trim());
+    return Number.isInteger(count) ? count : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Porcelain lines for staged, unstaged or untracked changes under `paths`. */
 export function dirtyPaths(repo: string, paths: readonly string[]): string[] {
   if (paths.length === 0) return [];

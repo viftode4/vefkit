@@ -142,3 +142,33 @@ test("doctor: is registered, has help, and MIN_NODE_MAJOR matches package.json e
   const pkg = JSON.parse(readFileSync(path.join(process.cwd(), "package.json"), "utf8")) as { engines: { node: string } };
   assert.equal(pkg.engines.node, `>=${MIN_NODE_MAJOR}`);
 });
+
+test("doctor: notes a branch without an upstream, and commits that were not pushed", async () => {
+  const { root, repo } = setup();
+  const run = (...args: string[]) =>
+    execFileSync("git", ["-c", "user.name=Test", "-c", "user.email=test@example.invalid", ...args], { cwd: repo, stdio: "pipe" });
+  const remote = path.join(root, "remote.git");
+  execFileSync("git", ["init", "-q", "--bare", remote]);
+  run("remote", "add", "origin", remote);
+  run("add", "-A");
+  run("commit", "-q", "-m", "first");
+  const notes = async () => (await runDoctor({ cwd: repo })).filter((c) => c.status === "note").map((c) => c.label);
+
+  assert.deepEqual(await notes(), ["the current branch has no upstream"]);
+
+  const branch = execFileSync("git", ["branch", "--show-current"], { cwd: repo, encoding: "utf8" }).trim();
+  run("push", "-q", "-u", "origin", branch);
+  assert.deepEqual(await notes(), []);
+
+  writeFileSync(path.join(repo, "a.txt"), "a\n");
+  run("add", "-A");
+  run("commit", "-q", "-m", "second");
+  assert.deepEqual(await notes(), [`1 commit is not pushed to origin/${branch}`]);
+
+  writeFileSync(path.join(repo, "b.txt"), "b\n");
+  run("add", "-A");
+  run("commit", "-q", "-m", "third");
+  assert.deepEqual(await notes(), [`2 commits are not pushed to origin/${branch}`]);
+  // a note is not a failure: the exit code stays 0
+  assert.equal((await runCommand(repo)).code, 0);
+});

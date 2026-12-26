@@ -93,6 +93,22 @@ export async function runDoctor(options: DoctorOptions): Promise<DoctorCheck[]> 
       checks.push({ status: "ok", label: `archive repo ${repo}` });
       if (git.remotes(repo).length === 0) {
         checks.push({ status: "note", label: "the archive repo has no remote", hint: `"vefkit archive --push" needs one: git remote add origin <url>` });
+      } else {
+        // a scheduled run whose push fails keeps committing; this is where the owner sees it
+        const tracked = git.upstream(repo);
+        const waiting = git.unpushed(repo);
+        if (tracked === null) {
+          // before the first commit there is nothing to push, so nothing to say
+          if (git.hasCommits(repo)) {
+            checks.push({ status: "note", label: "the current branch has no upstream", hint: `"vefkit archive --push" needs one; run once: git push -u <remote> <branch>` });
+          }
+        } else if (waiting !== null && waiting > 0) {
+          checks.push({
+            status: "note",
+            label: `${waiting} ${waiting === 1 ? "commit is" : "commits are"} not pushed to ${tracked}`,
+            hint: `the last push did not happen or failed; run "git push" in the archive repo to see why`,
+          });
+        }
       }
     }
   }

@@ -76,6 +76,9 @@ release notes can credit its author.
 - Secret rule `url-query-secret`: a credential in the query string of a URL
   (`?api_key=…`, `access_token`, `auth_token`, `client_secret`, `token`,
   `secret`, `password`). `bearer-token` also reads `Authorization: Token …`.
+- `vefkit doctor` notes a branch without an upstream and commits that were
+  never pushed, so a scheduled `archive --push` that keeps failing does not go
+  unseen. The count uses the local copy of the remote branch; no network call.
 
 ### Changed
 
