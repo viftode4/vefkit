@@ -571,8 +571,11 @@ around the keyword is not matched. A `.` or `-` in the name starts the count aga
 
 Two rules read what is typed into a shell, which is where a session transcript
 keeps most of its secrets: `command-password` finds a password given as an
-argument to `sshpass -p`, `docker login -p`/`--password`, `redis-cli -a`, and
-`--password` of `mysql`, `mysqldump`, `mariadb` and `wget`; `api-key-header`
+argument to `sshpass -p`, `docker login -p`/`--password`, `redis-cli -a`,
+`--password` of `mysql`, `mysqldump`, `mariadb` and `wget`, `-pPASSWORD` of
+the three MySQL clients, `kubectl --from-literal` for a name that contains
+`password`, `secret`, `token` or `api_key`, and `aws configure set
+aws_secret_access_key`; `api-key-header`
 finds the value of an `X-API-Key` header. A shell variable (`-p "$PASSWORD"`)
 and `--password-stdin` are not findings.
 

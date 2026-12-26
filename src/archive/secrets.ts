@@ -321,11 +321,13 @@ export const SECRET_RULES: readonly SecretRule[] = [
     // A password typed as an argument of a command that takes one: it stays
     // in the shell history and in every transcript of the session. Shell
     // variables are not findings. The gap between the command and the flag is
-    // bounded so a long line stays linear.
+    // bounded so a long line stays linear. mysql takes the password attached
+    // to -p (a space after -p means "ask"; the port is -P), and kubectl takes
+    // it as --from-literal=name=value, where only a name that says so counts.
     id: "command-password",
     description: "Password in a command line",
     regex:
-      /\b(?:sshpass\s+-p|redis-cli\b[^\n]{0,200}?\s-a|docker\s+login\b[^\n]{0,200}?\s(?:-p|--password)|(?:mysql|mysqldump|mariadb|wget)\b[^\n]{0,200}?\s--password)[\s=]+\\?["']?([^\s"'$\\<]{6,})/g,
+      /\b(?:(?:sshpass\s+-p|redis-cli\b[^\n]{0,200}?\s-a|docker\s+login\b[^\n]{0,200}?\s(?:-p|--password)|(?:mysql|mysqldump|mariadb|wget)\b[^\n]{0,200}?\s--password|aws\s+configure\s+set\s+aws_(?:secret_access_key|session_token))[\s=]+|(?:mysql|mysqldump|mariadb)\b[^\n]{0,200}?\s-p|kubectl\b[^\n]{0,200}?\s--from-literal[\s=]+[\w.-]{0,40}(?:[Pp]assword|PASSWORD|[Pp]asswd|[Ss]ecret|SECRET|[Tt]oken|TOKEN|api[_-]?key|API[_-]?KEY)[\w.-]{0,40}=)\\?["']?([^\s"'$\\<]{6,})/g,
     group: 1,
   },
   {
