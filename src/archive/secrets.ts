@@ -152,6 +152,15 @@ export const SECRET_RULES: readonly SecretRule[] = [
     rotate: "https://www.npmjs.com/settings/tokens",
   },
   {
+    // Cloudflare documents three prefixes (cfk_ global key, cfut_ user token, cfat_ account token) and
+    // gives neither the alphabet nor the checksum length; accept letters, digits, _ and - after the prefix, 40 or more.
+    id: "cloudflare-token",
+    description: "Cloudflare API token",
+    regex: /\b(?:cfk|cfut|cfat)_[A-Za-z0-9_-]{40,}/g,
+    previewPrefix: "cf",
+    rotate: "https://dash.cloudflare.com/profile/api-tokens",
+  },
+  {
     id: "twilio-key",
     description: "Twilio API key SID",
     regex: /\bSK[0-9a-fA-F]{32}\b/g,
@@ -209,6 +218,14 @@ export const SECRET_RULES: readonly SecretRule[] = [
     regex: /\bgsk_[A-Za-z0-9]{52}\b/g,
     previewPrefix: "gsk_",
     rotate: "https://console.groq.com/keys",
+  },
+  {
+    // Grafana service account tokens: 32 alphanumeric characters and an 8-character lowercase CRC32 checksum.
+    id: "grafana-token",
+    description: "Grafana service account token",
+    regex: /\bglsa_[A-Za-z0-9]{32}_[0-9a-f]{8}\b/g,
+    previewPrefix: "glsa_",
+    rotate: "https://grafana.com/docs/grafana/latest/administration/service-accounts/",
   },
   {
     // `curl -u user:password` and `--user user:password`. A lone user name
@@ -326,9 +343,12 @@ export function redactText(text: string, rules: readonly SecretRule[] = activeRe
   // webhook URL in a path is detected only after restoring the scheme slashes.
   // Bound the scheme: an unbounded `[a-z0-9+.-]*` backtracks from every start
   // on long dotted text ("a.a.a…"), which takes quadratic time.
-  const repaired = text.replace(/\b([a-z][a-z0-9+.-]{0,31}):\/([^/])/gi, "$1://$2");
+  const repair = (value: string) => value.replace(/\b([a-z][a-z0-9+.-]{0,31}):\/([^/])/gi, "$1://$2");
+  const sources = [text, repair(text)];
+  // On Windows the same path is written "https:\host\…", with every slash turned.
+  if (text.includes("\\")) sources.push(repair(text.replaceAll("\\", "/")));
   const secrets = new Set<string>();
-  for (const source of [text, repaired]) {
+  for (const source of sources) {
     for (const line of source.split(/\r\n|\r|\n/)) {
       for (const rule of rules) {
         rule.regex.lastIndex = 0;
@@ -341,8 +361,7 @@ export function redactText(text: string, rules: readonly SecretRule[] = activeRe
   }
   const masked = new Set<string>();
   for (const secret of secrets) {
-    masked.add(secret);
-    if (secret.includes("://")) masked.add(secret.replace("://", ":/"));
+    for (const form of [secret, secret.replace("://", ":/")]) masked.add(form).add(form.replaceAll("/", "\\"));
   }
   let out = text;
   for (const secret of [...masked].sort((a, b) => b.length - a.length)) {

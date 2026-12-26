@@ -96,6 +96,10 @@ export const RULE_SAMPLES: Record<string, RuleSamples> = {
     match: ["sk_" + "live_" + rep(MIXED, 24)],
     noMatch: ["sk_" + "test_" + rep(MIXED, 24), "sk_" + "live_" + rep(MIXED, 12), UUID],
   },
+  "cloudflare-token": {
+    match: ["cfut_" + rep(MIXED, 40), "cfat_" + rep(MIXED, 40)],
+    noMatch: ["cfut_" + rep(MIXED, 39), "xcfut_" + rep(MIXED, 40), UUID],
+  },
   "npm-token": {
     match: ["npm" + "_" + rep(MIXED, 36)],
     noMatch: ["npm" + "_" + rep(MIXED, 35), "pypi-" + rep(MIXED, 36), UUID],
@@ -152,6 +156,14 @@ export const RULE_SAMPLES: Record<string, RuleSamples> = {
       `gsk_`,
       `gsk_${rep(MIXED, 39)}`,
       `gsk_client_config`,
+    ],
+  },
+  "grafana-token": {
+    match: ["glsa" + "_" + rep(MIXED, 32) + "_" + "0a1b2c3d"],
+    noMatch: [
+      "glsa" + "_" + rep(MIXED, 31) + "_" + "0a1b2c3d",
+      "glsa" + "_" + rep(MIXED, 32) + "_" + "0a1b2c",
+      UUID,
     ],
   },
   "curl-user-password": {
