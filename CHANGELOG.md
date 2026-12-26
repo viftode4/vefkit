@@ -14,7 +14,7 @@ release notes can credit its author.
 - `vefkit lint`: new rule `settings/ignored-permission` (warning) reports a
   `permissions.defaultMode` that is not a documented mode, or that is `auto` or
   `bypassPermissions` in a project or local settings file, where Claude Code
-  ignores it. By @viftode4 in #PR.
+  ignores it. By @viftode4 in #272.
 - Secret scan detects Azure Storage account keys in connection strings
   (`azure-storage-key`: `AccountKey=` and an 88-character base64 key); the
   published key of the storage emulator is not reported. By @mahabub407 in #258.
