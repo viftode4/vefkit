@@ -26,9 +26,6 @@ release notes can credit its author.
 - Secret scan detects DigitalOcean personal access and OAuth tokens
   (`digitalocean-token`), covering the `dop_v1_`, `doo_v1_` and `dor_v1_`
   prefixes. By @miki8013 in #234.
-- Secret scan detects Doppler tokens (`doppler-token`), covering the CLI,
-  personal, service (with or without a config name), service account, service
-  account identity, SCIM and audit kinds. By @ayamzbalie in #250.
 - A GitHub Action in this repository: `uses: VefkHQ/vefkit@<ref>` runs `scan`
   or `lint`, fails the step on a finding and shows it on its file and line in
   the pull request, redacted. It needs no token (#23).
@@ -52,6 +49,9 @@ release notes can credit its author.
   with the usual hint and exit code 2 for unknown commands. By @trydavidqix in #243.
 - Secret scan detects RubyGems.org API keys (`rubygems-key`).
   By @Kartikey22196 in #249.
+- Secret scan detects Doppler tokens (`doppler-token`), covering the CLI,
+  personal, service (with or without a config name), service account, service
+  account identity, SCIM and audit kinds. By @ayamzbalie in #250.
 
 ### Changed
 

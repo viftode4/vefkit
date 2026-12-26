@@ -247,12 +247,6 @@ export const SECRET_RULES: readonly SecretRule[] = [
     rotate: "https://rubygems.org/profile/api_keys",
   },
   {
-    id: "digitalocean-token",
-    description: "DigitalOcean access token",
-    regex: /\b(?:dop|doo|dor)_v1_[0-9a-f]{64}\b/g,
-    rotate: "https://cloud.digitalocean.com/account/api/tokens",
-  },
-  {
     // Doppler documents seven kinds (ct, pt, st, sa, said, scim and audit) with a
     // 40-44 character alphanumeric body; a service token may carry a config name
     // (2-35 of a-z, 0-9, - and _) and a dot after the prefix:
@@ -262,6 +256,12 @@ export const SECRET_RULES: readonly SecretRule[] = [
     regex: /\bdp\.(?:(?:ct|pt|said|scim|audit|sa)\.|st\.(?:[a-z0-9_-]{2,35}\.)?)[A-Za-z0-9]{40,44}\b/g,
     previewPrefix: "dp.",
     rotate: "https://docs.doppler.com/docs/service-tokens",
+  },
+  {
+    id: "digitalocean-token",
+    description: "DigitalOcean access token",
+    regex: /\b(?:dop|doo|dor)_v1_[0-9a-f]{64}\b/g,
+    rotate: "https://cloud.digitalocean.com/account/api/tokens",
   },
   {
     // `curl -u user:password` and `--user user:password`. A lone user name
