@@ -129,7 +129,7 @@ test("refuses a source whose path contains a .git or .ssh folder", () => {
   }
   // similarly named, ordinary folders are still allowed as sources
   for (const name of [".github", ".ssh-keys", "project/.git-notes", "git"]) {
-    const from = path.join("/work/proj", name);
+    const from = path.resolve("/work/proj", name); // with the drive letter on Windows
     assert.equal(parse({ sources: [{ from, to: "a" }] }).sources[0]?.from, from);
   }
 });

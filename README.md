@@ -556,9 +556,9 @@ output, in normal, `--verbose` and `--dry-run` runs alike.
 
 Detected: private key blocks, AWS access keys, AWS secret access keys, GitHub tokens, Anthropic and
 OpenAI keys, Google API keys, Slack tokens and webhooks, Discord webhook URLs, Stripe live keys, npm
-tokens, PyPI API tokens, Twilio API key SIDs, Telegram bot tokens, OpenRouter keys, Replicate tokens, Hugging Face tokens, SendGrid keys, Groq API keys, JWTs, passwords inside
+tokens, PyPI API tokens, Cloudflare API tokens, Twilio API key SIDs, Telegram bot tokens, OpenRouter keys, Replicate tokens, Hugging Face tokens, SendGrid keys, Groq API keys, JWTs, passwords inside
 URLs, passwords in `curl -u user:password` commands, `Authorization: Bearer`
-headers, GitLab access tokens, and hard-coded
+headers, GitLab access tokens, Grafana service account tokens, and hard-coded
 `api_key = "…"` style assignments. Obvious placeholders (`your_api_key`,
 `<token>`, `xxxx…`) are ignored, and so are vendor sample keys such as
 `AKIAIOSFODNN7EXAMPLE` (see [Allow patterns](#allow-patterns-and-the-sample-filter)). So are values of such assignments that point
@@ -718,6 +718,7 @@ vefkit scan notes/ deploy.md       # folders and single files
 vefkit scan . --exclude "vendor/"  # can be repeated
 vefkit scan . --gitignore          # also skip what .gitignore ignores
 pbpaste | vefkit scan -            # standard input, reported as (stdin)
+vefkit scan --staged               # what git commit is about to record
 ```
 
 ```text
@@ -822,12 +823,14 @@ touches, not the whole tree. Without the framework, a plain git hook in
 
 ```sh
 #!/bin/sh
-git diff --cached --name-only -z --diff-filter=ACMR | xargs -0 -r vefkit scan --
+vefkit scan --staged
 ```
 
-`-z` keeps unusual file names (such as `çay.md`) unquoted, `-r` does nothing
-when no file is staged, and `--` stops a name that starts with `-` being read
-as an option. The plain hook exits non-zero (`123`, from `xargs`) when it finds a secret.
+`--staged` reads the staged content, not the files on disk, so a secret that
+was staged and then removed only from the file is still found. It covers the
+whole repo from any subfolder, skips deleted files, and also checks files in
+folders a normal scan leaves out, such as `dist/`; `--exclude` still applies.
+Staged symlinks and submodules are counted as skipped.
 
 The hook exits `1` when it finds a secret, which stops the commit. The
 framework passes only files that exist in the commit, so deleted paths are not
@@ -1306,6 +1309,7 @@ vefkit scan [path...] [options]
   -e, --exclude <pattern>  skip matching files or folders; can be repeated
       --gitignore          apply each folder's root .gitignore as excludes
       --as-archive         also skip secret files and transcripts, as archive does
+      --staged             scan what is staged in git, not the files on disk
   -v, --verbose            list every skipped file
       --format <text|json|sarif>
                            text (default), one JSON document, or SARIF 2.1.0
@@ -1345,7 +1349,8 @@ to create a second config even with `--force`.
 It exits `1` when a check fails; a line that starts with `!` is advice only.
 
 A mistyped command gets a hint: `vefkit archvie` prints `Did you mean "archive"?`
-before the help.
+before the help. A mistyped long option gets one too: `vefkit scan --exlude=x .`
+prints `Did you mean "--exclude"?` before the usage.
 
 Exit codes: `0` ok, `1` secret scan blocked the commit, `2` usage or config
 error, `3` git or file system error, or another `vefkit archive` already running

@@ -22,7 +22,6 @@ around AI-assisted work, ships on its own, and shares the same config file
 - The column of each finding ([#130](https://github.com/VefkHQ/vefkit/issues/130))
 - Assignments inside JSON-escaped strings ([#133](https://github.com/VefkHQ/vefkit/issues/133)) and unquoted `KEY=value` lines ([#9](https://github.com/VefkHQ/vefkit/issues/9))
 - The GitHub Action (on `main`) in a release ([#23](https://github.com/VefkHQ/vefkit/issues/23))
-- `vefkit scan --staged` for commit hooks ([#216](https://github.com/VefkHQ/vefkit/issues/216))
 - Text inside `.docx`, `.xlsx` and `.zip` files ([#217](https://github.com/VefkHQ/vefkit/issues/217))
 - A faster scan on large folders ([#218](https://github.com/VefkHQ/vefkit/issues/218))
 - Gemini CLI sessions as Markdown pages ([#219](https://github.com/VefkHQ/vefkit/issues/219))
