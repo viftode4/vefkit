@@ -54,6 +54,10 @@ release notes can credit its author.
 
 ### Fixed
 
+- The `github-token` rule finds the stateless GitHub App installation tokens
+  (`ghs_APPID_JWT`, about 520 characters) that GitHub rolled out in October
+  2026. They contain underscores and dots, so the rule for the 40-character
+  form did not match them.
 - `vefkit archive` on Windows checks the approved commands in
   `.claude/settings.json` and `.claude/settings.local.json`. The two paths were
   compared with different separators, so the check was skipped there.
